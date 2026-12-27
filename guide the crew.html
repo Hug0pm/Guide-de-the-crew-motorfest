@@ -1,0 +1,3764 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>The Crew Motorfest — Guide Ultime & Méta Garage</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    // Configuration des polices, breakpoints et couleurs personnalisées du HUD Motorfest
+    tailwind.config = {
+      theme: {
+        extend: {
+          screens: {
+            xs: '380px'
+          },
+          fontFamily: {
+            display: ['"Chakra Petch"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif']
+          },
+          colors: {
+            mf: {
+              dark: '#06080f',
+              card: '#0d111d',
+              surface: '#141a2b',
+              orange: '#ff5500',
+              coral: '#ff2a5f',
+              cyan: '#00e5ff',
+              gold: '#ffb700',
+              emerald: '#10b981',
+              purple: '#a855f7'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    body {
+      background-color: #06080f;
+      color: #f8fafc;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* Masquer les barres de défilement horizontales sur les onglets/filtres */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Support zone sécurisée iOS / Android pour la barre mobile inférieure */
+    .pb-safe {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+
+    /* Ambiance lumineuse néon & grille HUD */
+    .bg-festival {
+      background:
+        radial-gradient(circle at 12% 8%, rgba(255, 85, 0, 0.22), transparent 42%),
+        radial-gradient(circle at 88% 12%, rgba(0, 229, 255, 0.16), transparent 45%),
+        radial-gradient(circle at 50% 92%, rgba(255, 42, 95, 0.14), transparent 50%),
+        #06080f;
+    }
+
+    .grid-overlay {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 44px 44px;
+    }
+
+    .glass-panel {
+      background: linear-gradient(155deg, rgba(19, 25, 42, 0.72), rgba(10, 13, 24, 0.80));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: 0 18px 45px -12px rgba(0, 0, 0, 0.65);
+    }
+
+    .hud-card {
+      position: relative;
+      background: linear-gradient(165deg, rgba(21, 28, 48, 0.76), rgba(11, 14, 26, 0.84));
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+      transform-style: preserve-3d;
+      will-change: transform;
+      overflow: hidden;
+    }
+
+    .hud-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(255,85,0,0.55), rgba(0,229,255,0.35), transparent 65%);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+    }
+
+    .hud-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(380px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255, 85, 0, 0.16), rgba(0, 229, 255, 0.06) 40%, transparent 75%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+
+    @media (hover: hover) {
+      .hud-card:hover {
+        border-color: rgba(255, 85, 0, 0.55);
+        box-shadow: 0 24px 48px -15px rgba(255, 85, 0, 0.32), 0 0 24px -6px rgba(0, 229, 255, 0.18);
+      }
+      .hud-card:hover::before,
+      .hud-card:hover::after {
+        opacity: 1;
+      }
+      .hud-card:hover .car-photo {
+        transform: scale(1.08);
+      }
+    }
+
+    .car-photo {
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+    }
+
+    .nav-pill {
+      transition: all 0.25s ease;
+    }
+    .nav-pill.active {
+      background: linear-gradient(135deg, #ff5500, #ff2a5f);
+      color: #ffffff;
+      box-shadow: 0 6px 20px -4px rgba(255, 85, 0, 0.55);
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-section {
+      animation: fadeSlideUp 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes staggerReveal {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .stagger-item {
+      opacity: 0;
+      animation: staggerReveal 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes toastSlideIn {
+      0% { opacity: 0; transform: translateX(40px) scale(0.92); }
+      100% { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    @keyframes toastSlideOut {
+      0% { opacity: 1; transform: translateX(0) scale(1); }
+      100% { opacity: 0; transform: translateX(40px) scale(0.92); }
+    }
+    .hud-toast-in { animation: toastSlideIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .hud-toast-out { animation: toastSlideOut 0.28s ease-in forwards; }
+
+    @keyframes sheenSweep {
+      0% { transform: translateX(-140%) skewX(-24deg); }
+      55%, 100% { transform: translateX(240%) skewX(-24deg); }
+    }
+    .card-sheen {
+      position: relative;
+      overflow: hidden;
+    }
+    .card-sheen::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0;
+      width: 45%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.09), transparent);
+      animation: sheenSweep 4.8s infinite ease-in-out;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    @keyframes borderPulse {
+      0%, 100% { box-shadow: 0 0 18px rgba(255, 85, 0, 0.25), inset 0 0 12px rgba(0, 229, 255, 0.08); }
+      50% { box-shadow: 0 0 34px rgba(255, 42, 95, 0.45), inset 0 0 20px rgba(0, 229, 255, 0.18); }
+    }
+    .live-border-glow {
+      animation: borderPulse 3.5s infinite ease-in-out;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .float-badge {
+      animation: floatSlow 3.2s infinite ease-in-out;
+    }
+
+    @keyframes logoFloat {
+      0%, 100% {
+        transform: scale(1) translateY(0px);
+        opacity: 0.42;
+        filter: drop-shadow(0 0 28px rgba(255, 85, 0, 0.45)) drop-shadow(0 0 55px rgba(0, 229, 255, 0.3));
+      }
+      50% {
+        transform: scale(1.035) translateY(-6px);
+        opacity: 0.56;
+        filter: drop-shadow(0 0 42px rgba(255, 42, 95, 0.6)) drop-shadow(0 0 75px rgba(0, 229, 255, 0.45));
+      }
+    }
+    .bg-motorfest-logo {
+      animation: logoFloat 7s infinite ease-in-out;
+    }
+
+    @keyframes spinClockwise {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spinCounterClockwise {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    @keyframes speedStreak {
+      0% { transform: translateX(-120%) skewX(-28deg); opacity: 0; }
+      25% { opacity: 0.55; }
+      75% { opacity: 0.55; }
+      100% { transform: translateX(220%) skewX(-28deg); opacity: 0; }
+    }
+    @keyframes horizonPulse {
+      0%, 100% { opacity: 0.25; transform: scaleX(0.96); }
+      50% { opacity: 0.55; transform: scaleX(1.04); }
+    }
+    @keyframes equalizerBar {
+      0%, 100% { transform: scaleY(0.25); }
+      50% { transform: scaleY(1); }
+    }
+
+    .mf-ring-outer {
+      transform-origin: 600px 310px;
+      animation: spinClockwise 32s linear infinite;
+    }
+    .mf-ring-inner {
+      transform-origin: 600px 310px;
+      animation: spinCounterClockwise 20s linear infinite;
+    }
+    .mf-speed-line-1 {
+      animation: speedStreak 4.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    .mf-speed-line-2 {
+      animation: speedStreak 6.4s cubic-bezier(0.4, 0, 0.2, 1) 1.6s infinite;
+    }
+    .mf-speed-line-3 {
+      animation: speedStreak 5.5s cubic-bezier(0.4, 0, 0.2, 1) 3.1s infinite;
+    }
+    .mf-horizon-glow {
+      transform-origin: center;
+      animation: horizonPulse 5s ease-in-out infinite;
+    }
+    .mf-eq-1 { transform-origin: bottom; animation: equalizerBar 1.1s ease-in-out infinite; }
+    .mf-eq-2 { transform-origin: bottom; animation: equalizerBar 0.85s ease-in-out 0.2s infinite; }
+    .mf-eq-3 { transform-origin: bottom; animation: equalizerBar 1.3s ease-in-out 0.4s infinite; }
+    .mf-eq-4 { transform-origin: bottom; animation: equalizerBar 0.95s ease-in-out 0.15s infinite; }
+    .mf-eq-5 { transform-origin: bottom; animation: equalizerBar 1.2s ease-in-out 0.35s infinite; }
+
+    /* Effet de chargement squelette sur les photos */
+    @keyframes skeletonPulse {
+      0%, 100% { background-color: rgba(15, 23, 42, 0.9); }
+      50% { background-color: rgba(30, 41, 59, 0.95); }
+    }
+    .skeleton-shimmer {
+      animation: skeletonPulse 1.6s ease-in-out infinite;
+    }
+
+    /* Barre de défilement personnalisée */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #06080f; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #ff5500; }
+  </style>
+</head>
+<body class="bg-festival grid-overlay min-h-screen flex flex-col selection:bg-mf-orange selection:text-white relative">
+
+  <!-- CANVAS INTERACTIF DE PARTICULES FESTIVAL & VOITURE CURSEUR DRIFT -->
+  <canvas id="festival-particles-canvas" class="fixed inset-0 z-[1] pointer-events-none"></canvas>
+
+  <!-- ANIMATION DE L'ÉCRAN DE CHARGEMENT DU JEU EN FOND FIXE -->
+  <div class="fixed inset-0 z-0 pointer-events-none flex items-center justify-center overflow-hidden select-none" aria-hidden="true">
+    <div class="absolute inset-0 opacity-60">
+      <div class="mf-speed-line-1 absolute top-[18%] left-0 w-[65vw] sm:w-[55vw] h-[2.5px] bg-gradient-to-r from-transparent via-mf-orange to-transparent"></div>
+      <div class="mf-speed-line-2 absolute top-[48%] left-0 w-[75vw] sm:w-[65vw] h-[3.5px] bg-gradient-to-r from-transparent via-mf-cyan to-transparent"></div>
+      <div class="mf-speed-line-3 absolute top-[78%] left-0 w-[60vw] sm:w-[50vw] h-[2.5px] bg-gradient-to-r from-transparent via-mf-coral to-transparent"></div>
+    </div>
+
+    <div class="mf-horizon-glow absolute w-[94vw] max-w-[1050px] h-[260px] sm:h-[380px] rounded-full bg-gradient-to-r from-mf-orange/35 via-mf-coral/25 to-mf-cyan/35 blur-3xl"></div>
+
+    <!-- SVG Responsive adapté à tous les formats d'écran -->
+    <svg class="w-[155vw] sm:w-[130vw] max-w-[1200px] h-auto bg-motorfest-logo" viewBox="0 0 1200 620" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="mfBgGrad" x1="120" y1="60" x2="1080" y2="560" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#ff5500"/>
+          <stop offset="50%" stop-color="#ff2a5f"/>
+          <stop offset="100%" stop-color="#00e5ff"/>
+        </linearGradient>
+        <linearGradient id="mfWingGrad" x1="0" y1="310" x2="1200" y2="310" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#ff5500" stop-opacity="0"/>
+          <stop offset="25%" stop-color="#ff5500"/>
+          <stop offset="75%" stop-color="#00e5ff"/>
+          <stop offset="100%" stop-color="#00e5ff" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+
+      <g class="mf-ring-outer" opacity="0.55">
+        <circle cx="600" cy="310" r="265" stroke="url(#mfBgGrad)" stroke-width="2" stroke-dasharray="48 18 10 18"/>
+        <circle cx="600" cy="310" r="282" stroke="#00e5ff" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="6 24"/>
+      </g>
+      <g class="mf-ring-inner" opacity="0.65">
+        <circle cx="600" cy="310" r="218" stroke="#ff5500" stroke-opacity="0.5" stroke-width="2.5" stroke-dasharray="85 35 15 35"/>
+      </g>
+
+      <path d="M40 235 H355 L325 262 H75 Z" fill="url(#mfWingGrad)"/>
+      <path d="M95 280 H315 L292 302 H125 Z" fill="url(#mfWingGrad)" opacity="0.7"/>
+      <path d="M1160 235 H845 L875 262 H1125 Z" fill="url(#mfWingGrad)"/>
+      <path d="M1105 280 H885 L908 302 H1075 Z" fill="url(#mfWingGrad)" opacity="0.7"/>
+
+      <polygon points="600,42 735,120 735,276 600,354 465,276 465,120" stroke="url(#mfBgGrad)" stroke-width="10" fill="url(#mfBgGrad)" fill-opacity="0.16"/>
+      <polygon points="600,66 714,132 714,264 600,330 486,264 486,132" stroke="#ffffff" stroke-opacity="0.55" stroke-width="2.5" fill="none"/>
+
+      <path d="M518 242 L536 148 H564 L578 198 L602 148 H630 L612 242 H588 L599 185 L574 232 H560 L552 185 L541 242 Z" fill="#ffffff"/>
+      <path d="M638 148 H696 L691 170 H657 L653 188 H683 L679 209 H649 L642 242 H618 Z" fill="url(#mfBgGrad)"/>
+
+      <rect x="435" y="376" width="330" height="36" rx="6" fill="url(#mfBgGrad)" fill-opacity="0.35" stroke="url(#mfBgGrad)" stroke-width="2"/>
+      <text x="600" y="401" text-anchor="middle" fill="#ffffff" font-family="'Chakra Petch', sans-serif" font-weight="700" font-size="24" letter-spacing="11">THE CREW</text>
+
+      <text x="600" y="492" text-anchor="middle" fill="url(#mfBgGrad)" font-family="'Chakra Petch', sans-serif" font-weight="700" font-style="italic" font-size="94" letter-spacing="6">MOTORFEST</text>
+      <text x="600" y="492" text-anchor="middle" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1.5" fill="none" font-family="'Chakra Petch', sans-serif" font-weight="700" font-style="italic" font-size="94" letter-spacing="6">MOTORFEST</text>
+
+      <g transform="translate(556, 558)">
+        <rect class="mf-eq-1" x="0" y="0" width="8" height="26" rx="3" fill="#ff5500"/>
+        <rect class="mf-eq-2" x="20" y="0" width="8" height="26" rx="3" fill="#ff2a5f"/>
+        <rect class="mf-eq-3" x="40" y="0" width="8" height="26" rx="3" fill="#ffb700"/>
+        <rect class="mf-eq-4" x="60" y="0" width="8" height="26" rx="3" fill="#00e5ff"/>
+        <rect class="mf-eq-5" x="80" y="0" width="8" height="26" rx="3" fill="#ff5500"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- EN-TÊTE HUD RESPONSIVE -->
+  <header class="sticky top-0 z-50 border-b border-white/10 bg-[#06080f]/90 backdrop-blur-xl">
+    <!-- Barre de progression de lecture dynamique -->
+    <div class="h-[2.5px] w-full bg-white/5 overflow-hidden">
+      <div id="scroll-progress-bar" class="h-full w-0 bg-gradient-to-r from-mf-orange via-mf-coral to-mf-cyan transition-all duration-150"></div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5 sm:gap-3.5">
+      <!-- Identité du Guide -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+          <div class="w-9 h-9 sm:w-11 sm:h-11 shrink-0 rounded-xl bg-gradient-to-br from-mf-orange via-mf-coral to-purple-600 flex items-center justify-center font-display font-bold text-base sm:text-xl italic tracking-tighter shadow-lg shadow-mf-orange/30 border border-white/20">
+            MF
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 sm:gap-2">
+              <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.14em] sm:tracking-[0.25em] text-mf-cyan truncate">O'ahu • Maui • Kaua'i</span>
+              <span class="hidden xs:inline-block px-2 py-0.5 text-[9px] sm:text-[10px] font-bold rounded-full bg-mf-orange/20 text-mf-orange border border-mf-orange/30 shrink-0">GUIDE</span>
+            </div>
+            <h1 class="font-display font-bold text-base xs:text-lg sm:text-2xl tracking-wide uppercase italic leading-none mt-0.5 truncate">
+              The Crew <span class="text-transparent bg-clip-text bg-gradient-to-r from-mf-orange via-amber-400 to-mf-cyan">Motorfest</span>
+            </h1>
+          </div>
+        </div>
+
+        <!-- Compteur Mobile & Tablette compact -->
+        <div class="lg:hidden flex items-center gap-2 bg-white/[0.06] px-2.5 py-1.5 rounded-xl border border-white/10 shrink-0">
+          <div class="text-right">
+            <div class="text-[9px] uppercase tracking-wider text-slate-400 leading-none">Campagne</div>
+            <span id="mobile-progress-text" class="font-display font-bold text-xs text-mf-cyan">0/33</span>
+          </div>
+          <div class="w-10 sm:w-14 h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div id="mobile-progress-bar" class="h-full bg-gradient-to-r from-mf-orange to-mf-cyan rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Onglets de Navigation (Tablette & Desktop) -->
+      <nav class="hidden sm:flex items-center gap-1.5 overflow-x-auto no-scrollbar" aria-label="Navigation du guide">
+        <button type="button" data-tab="start" onclick="switchTab('start')" id="tab-start" class="nav-pill active px-3.5 lg:px-4 py-2 rounded-xl text-xs lg:text-sm font-semibold whitespace-nowrap flex items-center gap-1.5 lg:gap-2 cursor-pointer">
+          <span>🏁</span> 1. Démarrer
+        </button>
+        <button type="button" data-tab="playlists" onclick="switchTab('playlists')" id="tab-playlists" class="nav-pill px-3.5 lg:px-4 py-2 rounded-xl text-xs lg:text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/5 whitespace-nowrap flex items-center gap-1.5 lg:gap-2 cursor-pointer">
+          <span>🗺️</span> 2. Playlists (33)
+        </button>
+        <button type="button" data-tab="meta" onclick="switchTab('meta')" id="tab-meta" class="nav-pill px-3.5 lg:px-4 py-2 rounded-xl text-xs lg:text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/5 whitespace-nowrap flex items-center gap-1.5 lg:gap-2 cursor-pointer">
+          <span>🏆</span> 3. Voitures Méta
+        </button>
+        <button type="button" data-tab="tips" onclick="switchTab('tips')" id="tab-tips" class="nav-pill px-3.5 lg:px-4 py-2 rounded-xl text-xs lg:text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/5 whitespace-nowrap flex items-center gap-1.5 lg:gap-2 cursor-pointer">
+          <span>⚡</span> 4. Conseils Pro
+        </button>
+        <button type="button" data-tab="crew" onclick="switchTab('crew')" id="tab-crew" class="nav-pill px-3.5 lg:px-4 py-2 rounded-xl text-xs lg:text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/5 whitespace-nowrap flex items-center gap-1.5 lg:gap-2 cursor-pointer">
+          <span>👥</span> 5. Mon Crew <span id="nav-crew-badge" class="hidden px-1.5 py-0.5 text-[10px] rounded-full bg-mf-cyan/20 text-mf-cyan border border-mf-cyan/40">0</span>
+        </button>
+      </nav>
+
+      <!-- Barre de Progression Globale (Desktop Large) -->
+      <div class="hidden lg:flex items-center gap-3 bg-white/[0.04] px-4 py-2 rounded-xl border border-white/10 shrink-0">
+        <div class="text-right">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">Progression Campagne</div>
+          <div class="text-xs font-bold text-white flex items-center justify-end gap-2">
+            <span id="desktop-progress-text">0 / 33 Playlists</span>
+            <span id="desktop-progress-pct" class="text-mf-cyan font-display">0%</span>
+          </div>
+        </div>
+        <div class="w-24 h-2.5 bg-slate-800 rounded-full overflow-hidden p-0.5 border border-white/5">
+          <div id="desktop-progress-bar" class="h-full bg-gradient-to-r from-mf-orange via-mf-coral to-mf-cyan rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BARRE D'ACCÈS RAPIDE VERS L'ONGLET 5 (MON CREW & AMIS) -->
+    <div class="border-t border-mf-cyan/25 bg-gradient-to-r from-mf-cyan/15 via-blue-950/75 to-mf-orange/15">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-2 sm:gap-3">
+        <div class="flex items-center gap-2 text-xs text-slate-200 min-w-0">
+          <span class="w-2 h-2 rounded-full bg-mf-cyan animate-ping shrink-0"></span>
+          <span class="truncate"><strong class="text-mf-cyan font-display uppercase tracking-wider">Mode Coop / Crew :</strong> Suis l'avancée des joueurs avec qui tu joues en direct</span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="openCarCustomizerModal()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-display font-bold text-xs uppercase tracking-wider transition cursor-pointer flex items-center gap-1.5">
+            <span>🎨</span>
+            <span class="hidden xs:inline">Ma Voiture</span>
+          </button>
+          <button type="button" data-tab="crew" onclick="switchTab('crew')" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-mf-cyan to-blue-500 hover:brightness-110 text-slate-950 font-display font-bold text-xs uppercase tracking-wider shadow-md shadow-mf-cyan/25 transition cursor-pointer flex items-center gap-1.5">
+            <span>👥</span>
+            <span>Onglet 5 : Mon Crew →</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENU PRINCIPAL ADAPTATIF -->
+  <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 pt-4 sm:pt-8 pb-24 sm:pb-10">
+
+    <!-- =========================================================
+         SECTION 1 : DÉBUTER DANS LE JEU
+    ========================================================== -->
+    <section id="section-start" class="animate-section space-y-5 sm:space-y-8">
+      <!-- Bannière d'introduction -->
+      <div class="glass-panel live-border-glow card-sheen rounded-2xl sm:rounded-3xl p-4 sm:p-8 relative overflow-hidden">
+        <div class="absolute -right-16 -top-16 w-72 h-72 bg-mf-orange/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -left-16 -bottom-16 w-72 h-72 bg-mf-cyan/15 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6">
+          <div class="max-w-2xl">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold uppercase tracking-wider bg-mf-orange/15 text-mf-orange border border-mf-orange/30 mb-2.5 sm:mb-3">
+              Étape 01 • Premier Garage
+            </span>
+            <h2 class="font-display text-xl xs:text-2xl sm:text-4xl font-bold uppercase italic tracking-wide leading-tight">
+              Débuter dans le jeu : <span class="text-mf-cyan">quelle voiture gratuite choisir ?</span>
+            </h2>
+            <p class="text-slate-300 mt-2.5 sm:mt-3 text-xs sm:text-base leading-relaxed">
+              Au lancement de ta partie, tu dois choisir un véhicule gratuit en catégorie <strong class="text-white">Street Tier 2</strong> parmi trois modèles. Touche un véhicule pour comparer ses sensations de conduite.
+            </p>
+          </div>
+
+          <!-- Astuce Importation The Crew 2 -->
+          <div class="w-full lg:w-80 shrink-0 rounded-2xl p-4 bg-gradient-to-br from-mf-cyan/15 to-blue-900/20 border border-mf-cyan/35 glow-badge float-badge">
+            <div class="flex items-center gap-2 text-mf-cyan font-display font-bold uppercase text-xs sm:text-sm mb-1.5">
+              <span>🔄</span> Astuce de démarrage
+            </div>
+            <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+              Si tu as joué à <strong>The Crew 2</strong>, pense à utiliser l'option d'<strong>importation de collection</strong> dans les menus dès le début pour récupérer gratuitement presque tous tes anciens véhicules.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grille des 3 véhicules de démarrage (1 col mobile, 2 col tablette, 3 col desktop) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+
+        <!-- 1. Honda S2000 Motorfest Edition (2009) -->
+        <div onclick="selectStarter(0)" id="starter-card-0" class="hud-card rounded-2xl sm:rounded-3xl flex flex-col cursor-pointer ring-2 ring-mf-orange shadow-xl shadow-mf-orange/15">
+          <div class="relative h-48 xs:h-52 sm:h-56 w-full overflow-hidden bg-slate-900 skeleton-shimmer">
+            <img id="starter-img-0" alt="Honda S2000 Motorfest Edition (2009)" class="car-photo w-full h-full object-cover opacity-0" />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0b0e1a] via-[#0b0e1a]/30 to-transparent"></div>
+            <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+              <span class="px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-bold uppercase bg-gradient-to-r from-mf-orange to-mf-coral text-white shadow-lg">
+                ⭐ Meilleur Choix
+              </span>
+              <span class="px-2 py-1 rounded-lg bg-black/70 backdrop-blur-md text-[10px] sm:text-[11px] font-display font-bold text-slate-200 border border-white/15">
+                STREET TIER 2
+              </span>
+            </div>
+            <div class="absolute bottom-3 left-4 right-4 sm:left-5 sm:right-5">
+              <div class="text-[11px] sm:text-xs font-semibold text-mf-orange uppercase tracking-wider">2009 • Street Tier 2</div>
+              <h3 class="font-display text-lg sm:text-2xl font-bold text-white leading-tight">
+                Honda S2000 Motorfest Edition
+              </h3>
+            </div>
+          </div>
+
+          <div class="p-4 sm:p-6 pt-3.5 sm:pt-4 flex-1 flex flex-col justify-between">
+            <p class="text-slate-300 text-xs sm:text-sm leading-relaxed mb-4 sm:mb-5">
+              <strong class="text-white">Le meilleur choix pour débuter.</strong> Elle offre une excellente maniabilité et une bonne tenue de route dans les virages serrés.
+            </p>
+
+            <div class="space-y-2.5 sm:space-y-3 pt-3.5 sm:pt-4 border-t border-white/10 text-xs">
+              <div>
+                <div class="flex justify-between mb-1"><span class="text-slate-400">Maniabilité & Virages serrés</span><span class="text-mf-emerald font-bold">95%</span></div>
+                <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-mf-emerald rounded-full" style="width: 95%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between mb-1"><span class="text-slate-400">Tenue de route</span><span class="text-mf-cyan font-bold">91%</span></div>
+                <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-mf-cyan rounded-full" style="width: 91%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between mb-1"><span class="text-slate-400">Vitesse en ligne droite</span><span class="text-amber-400 font-bold">78%</span></div>
+                <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-amber-400 rounded-full" style="width: 78%"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Ford Mustang GT Convertible Motorfest Edition (2024) -->
+        <div onclick="selectStarter(1)" id="starter-card-1" class="hud-card rounded-2xl sm:rounded-3xl flex flex-col cursor-pointer">
+          <div class="relative h-48 xs:h-52 sm:h-56 w-full overflow-hidden bg-slate-900 skeleton-shimmer">
+            <img id="starter-img-1" alt="Ford Mustang GT Convertible Motorfest Edition (2024)" class="car-photo w-full h-full object-cover opacity-0" />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0b0e1a] via-[#0b0e1a]/30 to-transparent"></div>
+            <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+              <span class="px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-bold uppercase bg-amber-500/20 backdrop-blur-md text-amber-300 border border-amber-400/40">
+                🔥 Ligne Droite
+              </span>
+              <span class="px-2 py-1 rounded-lg bg-black/70 backdrop-blur-md text-[10px] sm:text-[11px] font-display font-bold text-slate-200 border border-white/15">
+                STREET TIER 2
+              </span>
+            </div>
+            <div class="absolute bottom-3 left-4 right-4 sm:left-5 sm:right-5">
+              <div class="text-[11px] sm:text-xs font-semibold text-amber-400 uppercase tracking-wider">2024 • Street Tier 2</div>
+              <h3 class="font-display text-lg sm:text-2xl font-bold text-white leading-tight">
+                Ford Mustang GT Convertible Motorfest Edition
+              </h3>
+            </div>
+          </div>
+
+          <div class="p-4 sm:p-6 pt-3.5 sm:pt-4 flex-1 flex flex-col justify-between">
+            <p class="text-slate-300 text-xs sm:text-sm leading-relaxed mb-4 sm:mb-5">
+              Plus puissante en ligne droite, mais plus lourde et plus joueuse de l'arrière.
+            </p>
+
+            <div class="space-y-2.5 sm:space-y-3 pt-3.5 sm:pt-4 border-t border-white/10 text-xs">
+              <div>
+                <div class="flex justify-between mb-1"><span class="text-slate-400">Puissance en ligne droite</span><span class="text-mf-emerald font-bold">93%</span></div>
+                <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-mf-emerald rounded-full" style="width: 93%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between mb-1"><span class="text-slate-400">Légèreté / Poids</span><span class="text-rose-400 font-bold">68%</span></div>
+                <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-rose-400 rounded-full" style="width: 68%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between mb-1"><span class="text-slate-400">Train arrière joueur</span><span class="text-amber-400 font-bold">89%</span></div>
+                <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-amber-400 rounded-full" style="width: 89%"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. BMW Z4 M40i Motorfest Edition (2019) -->
+        <div onclick="selectStarter(2)" id="starter-card-2" class="hud-card rounded-2xl sm:rounded-3xl flex flex-col cursor-pointer md:col-span-2 lg:col-span-1">
+          <div class="relative h-48 xs:h-52 sm:h-56 w-full overflow-hidden bg-slate-900 skeleton-shimmer">
+            <img id="starter-img-2" alt="BMW Z4 M40i Motorfest Edition (2019)" class="car-photo w-full h-full object-cover opacity-0" />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0b0e1a] via-[#0b0e1a]/30 to-transparent"></div>
+            <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+              <span class="px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-bold uppercase bg-mf-cyan/20 backdrop-blur-md text-mf-cyan border border-mf-cyan/40">
+                ⚖️ Équilibre Général
+              </span>
+              <span class="px-2 py-1 rounded-lg bg-black/70 backdrop-blur-md text-[10px] sm:text-[11px] font-display font-bold text-slate-200 border border-white/15">
+                STREET TIER 2
+              </span>
+            </div>
+            <div class="absolute bottom-3 left-4 right-4 sm:left-5 sm:right-5">
+              <div class="text-[11px] sm:text-xs font-semibold text-mf-cyan uppercase tracking-wider">2019 • Street Tier 2</div>
+              <h3 class="font-display text-lg sm:text-2xl font-bold text-white leading-tight">
+                BMW Z4 M40i Motorfest Edition
+              </h3>
+            </div>
+          </div>
+
+          <div class="p-4 sm:p-6 pt-3.5 sm:pt-4 flex-1 flex flex-col justify-between">
+            <p class="text-slate-300 text-xs sm:text-sm leading-relaxed mb-4 sm:mb-5">
+              Un bon équilibre général, mais légèrement en dessous de la S2000 sur les tracés techniques.
+            </p>
+
+            <div class="space-y-2.5 sm:space-y-3 pt-3.5 sm:pt-4 border-t border-white/10 text-xs">
+              <div>
+                <div class="flex justify-between mb-1"><span class="text-slate-400">Équilibre général</span><span class="text-mf-cyan font-bold">87%</span></div>
+                <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-mf-cyan rounded-full" style="width: 87%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between mb-1"><span class="text-slate-400">Tracés techniques</span><span class="text-amber-400 font-bold">83%</span></div>
+                <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-amber-400 rounded-full" style="width: 83%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between mb-1"><span class="text-slate-400">Polyvalence</span><span class="text-mf-cyan font-bold">86%</span></div>
+                <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-mf-cyan rounded-full" style="width: 86%"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Verdict interactif -->
+      <div id="starter-verdict" class="glass-panel rounded-2xl p-4 sm:p-5 border-l-4 border-mf-orange flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-4">
+        <div>
+          <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-mf-orange">Verdict de démarrage</span>
+          <p id="starter-verdict-text" class="text-xs sm:text-base text-white mt-1 leading-relaxed">
+            <strong>Honda S2000 Motorfest Edition (2009) :</strong> Le meilleur choix pour débuter. Elle offre une excellente maniabilité et une bonne tenue de route dans les virages serrés.
+          </p>
+        </div>
+        <button onclick="switchTab('playlists')" class="w-full sm:w-auto shrink-0 px-5 py-3 sm:py-2.5 rounded-xl bg-gradient-to-r from-mf-orange to-mf-coral hover:brightness-110 font-semibold text-xs sm:text-sm text-white transition cursor-pointer shadow-lg shadow-mf-orange/25 text-center">
+          Voir les Playlists →
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 2 : TOUTES LES MISSIONS (LES PLAYLISTS)
+    ========================================================== -->
+    <section id="section-playlists" class="hidden animate-section space-y-5 sm:space-y-6">
+      <!-- Bannière explicative -->
+      <div class="glass-panel live-border-glow card-sheen rounded-2xl sm:rounded-3xl p-4 sm:p-8 relative overflow-hidden">
+        <div class="absolute right-0 top-0 w-80 h-80 bg-mf-cyan/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6">
+          <div class="max-w-3xl">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold uppercase tracking-wider bg-mf-cyan/15 text-mf-cyan border border-mf-cyan/30 mb-2.5 sm:mb-3">
+              Étape 02 • Campagne & Récompenses
+            </span>
+            <h2 class="font-display text-xl xs:text-2xl sm:text-4xl font-bold uppercase italic leading-tight">
+              Toutes les Missions <span class="text-mf-orange">(Les Playlists)</span>
+            </h2>
+            <p class="text-slate-300 mt-2 sm:mt-2.5 text-xs sm:text-base leading-relaxed">
+              Dans The Crew Motorfest, la campagne est divisée en Playlists thématiques. Lors du premier passage, <strong class="text-white">les véhicules te sont prêtés</strong>. Une fois une playlist terminée, tu débloques le <span class="text-mf-cyan font-semibold">Mode Personnalisé</span> (pour rejouer avec tes propres voitures), des <strong class="text-white">défis</strong>, des <strong class="text-white">activités annexes</strong> (radars, slaloms, photos) et une <span class="text-amber-400 font-semibold">voiture ou une grosse somme de Bucks</span> en récompense.
+            </p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0">
+            <div class="px-4 py-2.5 rounded-xl bg-mf-emerald/10 border border-mf-emerald/30 text-xs text-emerald-300">
+              💡 Utilise les boutons <strong>En cours</strong> ou <strong>Terminée</strong> sur chaque playlist pour suivre ton avancée.
+            </div>
+            <button onclick="resetProgress()" class="px-4 py-2.5 sm:py-2 rounded-xl bg-white/5 hover:bg-rose-500/20 hover:text-rose-300 border border-white/10 text-xs text-slate-400 transition cursor-pointer">
+              Réinitialiser ma progression
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filtres & Recherche -->
+      <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 sm:gap-4">
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 lg:pb-0">
+          <button onclick="filterPlaylists('all')" id="filter-all" class="filter-btn shrink-0 px-3 sm:px-3.5 py-2.5 rounded-xl text-[11px] sm:text-xs font-bold uppercase tracking-wider bg-white text-slate-950 ring-2 ring-white transition cursor-pointer">
+            Toutes (33)
+          </button>
+          <button onclick="filterPlaylists('inprogress')" id="filter-inprogress" class="filter-btn shrink-0 px-3 sm:px-3.5 py-2.5 rounded-xl text-[11px] sm:text-xs font-bold uppercase tracking-wider bg-mf-orange/20 text-mf-orange border border-mf-orange/40 hover:bg-mf-orange/30 transition cursor-pointer">
+            En cours (<span id="filter-inprogress-count">0</span>)
+          </button>
+          <button onclick="filterPlaylists('free')" id="filter-free" class="filter-btn shrink-0 px-3 sm:px-3.5 py-2.5 rounded-xl text-[11px] sm:text-xs font-bold uppercase tracking-wider bg-mf-emerald/15 text-emerald-300 border border-emerald-500/30 hover:bg-mf-emerald/25 transition cursor-pointer">
+            Gratuites (9)
+          </button>
+          <button onclick="filterPlaylists('car')" id="filter-car" class="filter-btn shrink-0 px-3 sm:px-3.5 py-2.5 rounded-xl text-[11px] sm:text-xs font-bold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition cursor-pointer">
+            Voiture Requise (21)
+          </button>
+          <button onclick="filterPlaylists('dlc')" id="filter-dlc" class="filter-btn shrink-0 px-3 sm:px-3.5 py-2.5 rounded-xl text-[11px] sm:text-xs font-bold uppercase tracking-wider bg-purple-500/15 text-purple-300 border border-purple-500/30 hover:bg-purple-500/25 transition cursor-pointer">
+            Pass Annuels DLC (3)
+          </button>
+          <button onclick="filterPlaylists('todo')" id="filter-todo" class="filter-btn shrink-0 px-3 sm:px-3.5 py-2.5 rounded-xl text-[11px] sm:text-xs font-bold uppercase tracking-wider bg-mf-cyan/15 text-mf-cyan border border-mf-cyan/30 hover:bg-mf-cyan/25 transition cursor-pointer">
+            Non terminées
+          </button>
+        </div>
+
+        <div class="relative w-full lg:w-72 shrink-0">
+          <input type="text" id="playlist-search" oninput="renderPlaylists()" placeholder="Rechercher une playlist, voiture..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900/90 border border-white/15 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-mf-orange transition" />
+          <span class="absolute left-3.5 top-2.5 text-slate-400 text-sm">🔍</span>
+        </div>
+      </div>
+
+      <!-- Conteneur dynamique des groupes A, B et C -->
+      <div id="playlists-container" class="space-y-6 sm:space-y-8"></div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 3 : QUELLES VOITURES ACHETER ? (LA MÉTA)
+    ========================================================== -->
+    <section id="section-meta" class="hidden animate-section space-y-5 sm:space-y-6">
+      <div class="glass-panel live-border-glow card-sheen rounded-2xl sm:rounded-3xl p-4 sm:p-8 relative overflow-hidden">
+        <div class="absolute right-0 bottom-0 w-72 h-72 bg-amber-500/15 rounded-full blur-3xl pointer-events-none"></div>
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30 mb-2.5 sm:mb-3">
+          Étape 03 • Tier List Compétitive
+        </span>
+        <h2 class="font-display text-xl xs:text-2xl sm:text-4xl font-bold uppercase italic leading-tight">
+          Quelles voitures acheter ? <span class="text-amber-400">(La « Méta » par catégorie)</span>
+        </h2>
+        <p class="text-slate-300 mt-2 text-xs sm:text-base max-w-3xl leading-relaxed">
+          Si tu veux dominer les courses en ligne (<strong class="text-white">Grand Race</strong>), les <strong class="text-white">Live Summits</strong> hebdomadaires ou battre les chronos en solo, voici les meilleures voitures à acheter en priorité dans chaque catégorie :
+        </p>
+
+        <!-- Sélecteur des 11 catégories -->
+        <div id="meta-pills" class="flex items-center sm:flex-wrap gap-2 mt-4 sm:mt-6 overflow-x-auto no-scrollbar pb-1 sm:pb-0"></div>
+      </div>
+
+      <!-- Carte détaillée de la catégorie active -->
+      <div id="meta-detail-card" class="hud-card rounded-2xl sm:rounded-3xl overflow-hidden border border-amber-500/30"></div>
+
+      <!-- Tableau récapitulatif complet -->
+      <div class="glass-panel rounded-2xl sm:rounded-3xl overflow-hidden">
+        <div class="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-white/10 flex items-center justify-between gap-2">
+          <h3 class="font-display font-bold uppercase tracking-wider text-sm sm:text-lg text-white">
+            Tableau Récapitulatif Complet (11 Catégories)
+          </h3>
+          <span class="text-xs text-slate-400 hidden sm:inline">Clique sur une ligne pour afficher ses photos</span>
+        </div>
+
+        <!-- Vue Mobile en cartes empilées -->
+        <div id="meta-mobile-cards" class="md:hidden divide-y divide-white/10"></div>
+
+        <!-- Vue Tablette & Desktop en tableau complet -->
+        <div class="hidden md:block overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-white/10 bg-white/[0.03] text-[11px] font-display uppercase tracking-wider text-slate-400">
+                <th class="py-3.5 px-5">Catégorie</th>
+                <th class="py-3.5 px-5">Meilleures voitures (Méta)</th>
+                <th class="py-3.5 px-5">Pourquoi les choisir ?</th>
+              </tr>
+            </thead>
+            <tbody id="meta-table-body" class="divide-y divide-white/5 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 4 : CONSEILS ESSENTIELS POUR PROGRESSER VITE
+    ========================================================== -->
+    <section id="section-tips" class="hidden animate-section space-y-5 sm:space-y-6">
+      <div class="glass-panel live-border-glow card-sheen rounded-2xl sm:rounded-3xl p-4 sm:p-8 relative overflow-hidden">
+        <div class="absolute right-0 top-0 w-72 h-72 bg-mf-emerald/15 rounded-full blur-3xl pointer-events-none"></div>
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold uppercase tracking-wider bg-mf-emerald/15 text-emerald-300 border border-emerald-500/30 mb-2.5 sm:mb-3">
+          Étape 04 • Optimisation & Farm
+        </span>
+        <h2 class="font-display text-xl xs:text-2xl sm:text-4xl font-bold uppercase italic leading-tight">
+          5 Conseils essentiels pour <span class="text-mf-emerald">progresser vite</span>
+        </h2>
+        <p class="text-slate-300 mt-2 text-xs sm:text-base max-w-3xl leading-relaxed">
+          Les clés pour optimiser tes Bucks, ton butin, tes points de Légende et la stabilité de tes véhicules.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+        <!-- Conseil 1 -->
+        <div class="hud-card rounded-2xl sm:rounded-3xl p-4 sm:p-6 border-l-4 border-amber-400">
+          <div class="flex items-center gap-3 mb-2.5 sm:mb-3">
+            <span class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-amber-500/20 text-amber-300 font-display font-bold flex items-center justify-center text-base sm:text-lg">1</span>
+            <h3 class="font-display text-base sm:text-xl font-bold text-white leading-snug">Ne vends rien et n'achète pas tout de suite</h3>
+          </div>
+          <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
+            Fais d'abord les playlists gratuites et celle de <strong class="text-amber-300">Luxury Chronicles: Europe</strong> (qui rapporte <strong class="text-white">1 million de Bucks</strong>). Utilise ensuite cet argent pour acheter les voitures qui débloquent d'autres playlists, et ainsi de suite.
+          </p>
+        </div>
+
+        <!-- Conseil 2 -->
+        <div class="hud-card rounded-2xl sm:rounded-3xl p-4 sm:p-6 border-l-4 border-mf-cyan">
+          <div class="flex items-center gap-3 mb-2.5 sm:mb-3">
+            <span class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-mf-cyan/20 text-mf-cyan font-display font-bold flex items-center justify-center text-base sm:text-lg">2</span>
+            <h3 class="font-display text-base sm:text-xl font-bold text-white leading-snug">Le déblocage rapide (Fast Travel) au début</h3>
+          </div>
+          <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
+            Le voyage rapide ne se débloque qu'après avoir terminé <strong class="text-mf-cyan">10 Playlists</strong>. En attendant, profite des trajets entre les épreuves pour casser les <strong class="text-white">caisses de butin</strong> (qui donnent des pièces de performance) et valider les radars.
+          </p>
+        </div>
+
+        <!-- Conseil 3 -->
+        <div class="hud-card rounded-2xl sm:rounded-3xl p-4 sm:p-6 border-l-4 border-mf-orange md:col-span-2">
+          <div class="flex items-center gap-3 mb-2.5 sm:mb-3">
+            <span class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-mf-orange/20 text-mf-orange font-display font-bold flex items-center justify-center text-base sm:text-lg">3</span>
+            <h3 class="font-display text-base sm:text-xl font-bold text-white leading-snug">Les pièces de performance (Loot)</h3>
+          </div>
+          <p class="text-slate-300 text-xs sm:text-sm leading-relaxed mb-4">
+            Chaque catégorie de véhicule <strong class="text-white">partage ses pièces d'amélioration</strong>. Par exemple, si tu débloques des pièces légendaires (or) sur une Hypercar, tu peux les équiper sur n'importe quelle autre Hypercar de ton garage !
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+            <div class="p-3.5 sm:p-4 rounded-2xl bg-rose-500/10 border border-rose-500/25">
+              <div class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-rose-400 mb-1">Affixes à privilégier pour les courses</div>
+              <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <strong>Pur</strong> (puissance nitro) et <strong>Chimiste de la nitro</strong> (double durée de nitro).
+              </p>
+            </div>
+            <div class="p-3.5 sm:p-4 rounded-2xl bg-amber-500/10 border border-amber-500/25">
+              <div class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-amber-400 mb-1">Affixes à privilégier pour le farm</div>
+              <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <strong>Aimant à butin</strong> (double les pièces gagnées) ou <strong>Aimant à Bucks</strong>.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Conseil 4 -->
+        <div class="hud-card rounded-2xl sm:rounded-3xl p-4 sm:p-6 border-l-4 border-purple-500">
+          <div class="flex items-center gap-3 mb-2.5 sm:mb-3">
+            <span class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-purple-500/20 text-purple-300 font-display font-bold flex items-center justify-center text-base sm:text-lg">4</span>
+            <h3 class="font-display text-base sm:text-xl font-bold text-white leading-snug">Les points de Légende</h3>
+          </div>
+          <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
+            Dès que tu gagnes des <strong class="text-purple-300">points de Légende</strong> (via les activités <em>Main Stage</em> mensuelles), investis-les en priorité dans le <strong class="text-white">bonus Bucks</strong> et <strong class="text-white">Pur / Extra Pump (nitro)</strong> dans ton profil de pilote.
+          </p>
+        </div>
+
+        <!-- Conseil 5 -->
+        <div class="hud-card rounded-2xl sm:rounded-3xl p-4 sm:p-6 border-l-4 border-mf-emerald">
+          <div class="flex items-center gap-3 mb-2.5 sm:mb-3">
+            <span class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-mf-emerald/20 text-mf-emerald font-display font-bold flex items-center justify-center text-base sm:text-lg">5</span>
+            <h3 class="font-display text-base sm:text-xl font-bold text-white leading-snug">Active les réglages Pro (Pro Settings)</h3>
+          </div>
+          <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
+            Pour les voitures nerveuses (comme la <strong class="text-white">Ferrari F40</strong> ou les Hypercars), va dans le menu <strong class="text-mf-emerald">Réglages Pro</strong> du véhicule et <strong class="text-white">augmente légèrement l'aéro arrière</strong> et <strong class="text-white">baisse la sensibilité de direction</strong> pour éviter de partir en tête-à-queue.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 5 : MON CREW & AVANCÉE DES JOUEURS EN TEMPS RÉEL
+    ========================================================== -->
+    <section id="section-crew" class="hidden animate-section space-y-5 sm:space-y-6">
+      <!-- Bannière Mon Crew -->
+      <div class="glass-panel live-border-glow card-sheen rounded-2xl sm:rounded-3xl p-4 sm:p-8 relative overflow-hidden">
+        <div class="absolute -right-16 -top-16 w-72 h-72 bg-mf-cyan/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6">
+          <div class="max-w-2xl">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold uppercase tracking-wider bg-mf-cyan/15 text-mf-cyan border border-mf-cyan/30 mb-2.5 sm:mb-3">
+              Étape 05 • Coopération & Crew Live
+            </span>
+            <h2 class="font-display text-xl xs:text-2xl sm:text-4xl font-bold uppercase italic leading-tight">
+              Avancée de <span class="text-mf-cyan">ton Crew & tes Amis</span>
+            </h2>
+            <p class="text-slate-300 mt-2 text-xs sm:text-base leading-relaxed">
+              Crée un <strong class="text-white">Code de Crew</strong> et partage-le avec les personnes avec qui tu joues ! Vous verrez en temps réel qui a terminé quelle playlist, qui est actuellement en course et quelle voiture de départ chacun a choisie.
+            </p>
+          </div>
+
+          <div class="shrink-0 px-4 py-3 rounded-2xl bg-white/[0.04] border border-white/10 text-xs space-y-1">
+            <div class="text-slate-400 uppercase tracking-wider text-[10px]">Ton Identifiant Pilote</div>
+            <div id="crew-my-uid" class="font-mono text-mf-cyan text-xs break-all">Connexion en cours...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Configuration du profil & Code de Crew -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
+        <!-- Profil Pilote -->
+        <div class="lg:col-span-5 glass-panel rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-4">
+          <h3 class="font-display text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+            <span>🏎️</span> Ton Profil Pilote
+          </h3>
+
+          <div class="space-y-3">
+            <div>
+              <label for="crew-pseudo-input" class="block text-xs font-semibold text-slate-300 mb-1">Ton Pseudo en jeu</label>
+              <input type="text" id="crew-pseudo-input" maxlength="24" placeholder="Ex: Alex_Oahu" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/15 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-mf-cyan transition" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">Couleur de ton badge</label>
+              <div id="crew-color-picker" class="flex items-center gap-2.5">
+                <button type="button" onclick="selectCrewColor('#ff5500')" data-color="#ff5500" class="crew-color-btn w-8 h-8 rounded-full bg-[#ff5500] ring-2 ring-white cursor-pointer transition"></button>
+                <button type="button" onclick="selectCrewColor('#00e5ff')" data-color="#00e5ff" class="crew-color-btn w-8 h-8 rounded-full bg-[#00e5ff] cursor-pointer transition"></button>
+                <button type="button" onclick="selectCrewColor('#10b981')" data-color="#10b981" class="crew-color-btn w-8 h-8 rounded-full bg-[#10b981] cursor-pointer transition"></button>
+                <button type="button" onclick="selectCrewColor('#a855f7')" data-color="#a855f7" class="crew-color-btn w-8 h-8 rounded-full bg-[#a855f7] cursor-pointer transition"></button>
+                <button type="button" onclick="selectCrewColor('#ffb700')" data-color="#ffb700" class="crew-color-btn w-8 h-8 rounded-full bg-[#ffb700] cursor-pointer transition"></button>
+                <button type="button" onclick="selectCrewColor('#ff2a5f')" data-color="#ff2a5f" class="crew-color-btn w-8 h-8 rounded-full bg-[#ff2a5f] cursor-pointer transition"></button>
+              </div>
+            </div>
+
+            <button type="button" onclick="savePilotProfile()" class="w-full py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs sm:text-sm font-bold text-white transition cursor-pointer">
+              💾 Mettre à jour mon profil
+            </button>
+          </div>
+        </div>
+
+        <!-- Rejoindre ou Créer un Salon de Crew -->
+        <div class="lg:col-span-7 glass-panel rounded-2xl sm:rounded-3xl p-4 sm:p-6 flex flex-col justify-between gap-4">
+          <div>
+            <h3 class="font-display text-lg sm:text-xl font-bold text-white flex items-center gap-2 mb-3">
+              <span>📡</span> Salon Multijoueur (Code de Crew)
+            </h3>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input type="text" id="crew-code-input" maxlength="16" placeholder="Entre un code (ex: OAHU2026)" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-900/90 border border-white/15 text-sm font-display uppercase tracking-widest text-white placeholder-slate-500 focus:outline-none focus:border-mf-orange transition" />
+              <button type="button" onclick="joinCrewRoom()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-mf-orange to-mf-coral hover:brightness-110 font-bold text-xs sm:text-sm text-white shadow-lg shadow-mf-orange/25 transition cursor-pointer shrink-0">
+                Rejoindre le Crew
+              </button>
+              <button type="button" onclick="generateAndJoinCrew()" class="px-4 py-2.5 rounded-xl bg-mf-cyan/15 hover:bg-mf-cyan/25 border border-mf-cyan/40 font-bold text-xs sm:text-sm text-mf-cyan transition cursor-pointer shrink-0">
+                ✨ Nouveau Code
+              </button>
+            </div>
+          </div>
+
+          <!-- État de connexion au Crew -->
+          <div id="crew-active-banner" class="hidden p-4 rounded-2xl bg-gradient-to-r from-mf-cyan/15 via-blue-900/20 to-mf-orange/15 border border-mf-cyan/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-mf-cyan flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                Crew Connecté en Direct
+              </div>
+              <div class="font-display text-xl sm:text-2xl font-bold text-white tracking-widest mt-0.5" id="crew-active-code-display">---</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="copyCrewCode()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold text-white transition cursor-pointer">
+                📋 Copier le code
+              </button>
+              <button type="button" onclick="leaveCrewRoom()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-xs font-bold text-rose-300 transition cursor-pointer">
+                Quitter
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Liste des membres du Crew & Comparateur d'avancée -->
+      <div class="space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h3 class="font-display text-lg sm:text-2xl font-bold text-white">
+            Membres du Crew (<span id="crew-members-count" class="text-mf-cyan">0</span>)
+          </h3>
+          <span class="text-xs text-slate-400">Synchronisation automatique à chaque playlist cochée</span>
+        </div>
+
+        <div id="crew-members-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="glass-panel rounded-2xl p-6 text-center text-slate-400 text-xs sm:text-sm md:col-span-2 lg:col-span-3">
+            Rejoins ou crée un <strong class="text-white">Code de Crew</strong> ci-dessus pour voir l'avancée de tes amis en temps réel !
+          </div>
+        </div>
+      </div>
+
+      <!-- Atelier de personnalisation intégré dans Mon Crew -->
+      <div class="glass-panel rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-mf-orange/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-mf-orange">Atelier Drift & Curseur</span>
+          <h3 class="font-display text-lg sm:text-xl font-bold text-white mt-0.5">Personnalise ta voiture qui drifte sous ta souris</h3>
+          <p id="crew-car-summary" class="text-xs text-slate-300 mt-1">Modèle actuel : Porsche 911 GT3 RS • Gris Métallisé & Noir</p>
+        </div>
+        <button type="button" onclick="openCarCustomizerModal()" class="shrink-0 px-5 py-2.5 rounded-xl bg-gradient-to-r from-mf-orange to-mf-coral hover:brightness-110 font-bold text-xs sm:text-sm text-white shadow-lg shadow-mf-orange/25 transition cursor-pointer">
+          🎨 Ouvrir l'Atelier Voiture
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- PIED DE PAGE -->
+  <footer class="relative z-10 border-t border-white/10 py-6 pb-24 sm:pb-6 text-center text-xs text-slate-500 px-4">
+    Guide interactif <strong class="text-slate-300">The Crew Motorfest</strong> • Progression sauvegardée et synchronisable avec ton Crew.
+  </footer>
+
+  <!-- BARRE DE NAVIGATION TACTILE FIXE EN BAS (FORMAT TÉLÉPHONE) -->
+  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-50 bg-[#06080f]/95 backdrop-blur-xl border-t border-white/15 px-1.5 pt-1.5 pb-safe shadow-[0_-10px_30px_rgba(0,0,0,0.85)]" aria-label="Navigation mobile">
+    <div class="grid grid-cols-5 gap-1">
+      <button type="button" data-tab="start" onclick="switchTab('start')" id="mobile-tab-start" class="mobile-nav-pill active flex flex-col items-center justify-center py-2 px-0.5 rounded-xl text-[10px] font-bold transition cursor-pointer bg-gradient-to-br from-mf-orange to-mf-coral text-white shadow-md shadow-mf-orange/30">
+        <span class="text-sm leading-none mb-1">🏁</span>
+        <span>Débuter</span>
+      </button>
+      <button type="button" data-tab="playlists" onclick="switchTab('playlists')" id="mobile-tab-playlists" class="mobile-nav-pill flex flex-col items-center justify-center py-2 px-0.5 rounded-xl text-[10px] font-semibold text-slate-400 hover:text-white transition cursor-pointer">
+        <span class="text-sm leading-none mb-1">🗺️</span>
+        <span>Playlists</span>
+      </button>
+      <button type="button" data-tab="meta" onclick="switchTab('meta')" id="mobile-tab-meta" class="mobile-nav-pill flex flex-col items-center justify-center py-2 px-0.5 rounded-xl text-[10px] font-semibold text-slate-400 hover:text-white transition cursor-pointer">
+        <span class="text-sm leading-none mb-1">🏆</span>
+        <span>Méta</span>
+      </button>
+      <button type="button" data-tab="tips" onclick="switchTab('tips')" id="mobile-tab-tips" class="mobile-nav-pill flex flex-col items-center justify-center py-2 px-0.5 rounded-xl text-[10px] font-semibold text-slate-400 hover:text-white transition cursor-pointer">
+        <span class="text-sm leading-none mb-1">⚡</span>
+        <span>Conseils</span>
+      </button>
+      <button type="button" data-tab="crew" onclick="switchTab('crew')" id="mobile-tab-crew" class="mobile-nav-pill flex flex-col items-center justify-center py-2 px-0.5 rounded-xl text-[10px] font-semibold text-slate-400 hover:text-white transition cursor-pointer">
+        <span class="text-sm leading-none mb-1">👥</span>
+        <span>Crew</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- CONTENEUR DE NOTIFICATIONS HUD DYNAMIQUES -->
+  <div id="hud-toast-container" class="fixed bottom-20 sm:bottom-5 right-3 sm:right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-[calc(100vw-1.5rem)]"></div>
+
+  <!-- MODALE D'INSPECTION D'UN AMI DU CREW -->
+  <div id="crew-member-modal" onclick="if(event.target===this) closeCrewMemberModal()" class="hidden fixed inset-0 z-[60] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-xl w-full max-h-[85vh] flex flex-col overflow-hidden border border-white/15 shadow-2xl">
+      <div class="p-5 border-b border-white/10 flex items-center justify-between gap-3">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-mf-cyan">Détail de progression</span>
+          <h3 id="crew-modal-title" class="font-display text-xl sm:text-2xl font-bold text-white">Joueur</h3>
+        </div>
+        <button type="button" onclick="closeCrewMemberModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+      <div id="crew-modal-body" class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm"></div>
+    </div>
+  </div>
+
+  <!-- MODALE ATELIER DE PERSONNALISATION DE LA VOITURE CURSEUR -->
+  <div id="car-customizer-modal" onclick="if(event.target===this) closeCarCustomizerModal()" class="hidden fixed inset-0 z-[65] bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
+    <div class="glass-panel rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden border border-mf-orange/40 shadow-2xl">
+      <div class="p-4 sm:p-5 border-b border-white/10 flex items-center justify-between gap-3 bg-gradient-to-r from-mf-orange/15 to-mf-cyan/10">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-mf-orange">Atelier Garage Personnel</span>
+          <h3 class="font-display text-lg sm:text-2xl font-bold text-white uppercase italic">Personnalise ta voiture curseur</h3>
+        </div>
+        <button type="button" onclick="closeCarCustomizerModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-4 sm:p-6 overflow-y-auto space-y-5 text-xs sm:text-sm">
+        <!-- Aperçu en direct sur piste -->
+        <div class="rounded-2xl bg-[#070a13] border border-white/10 p-3 flex flex-col items-center relative overflow-hidden">
+          <div class="w-full flex items-center justify-between text-[11px] text-slate-400 mb-1 px-1">
+            <span>Aperçu en direct (livrée & nitro)</span>
+            <label class="inline-flex items-center gap-2 cursor-pointer text-white font-semibold">
+              <input type="checkbox" id="car-enabled-toggle" checked onchange="toggleCursorCarEnabled(this.checked)" class="accent-mf-orange w-4 h-4 rounded cursor-pointer" />
+              <span>Activer la voiture</span>
+            </label>
+          </div>
+          <canvas id="car-preview-canvas" width="320" height="110" class="w-full max-w-[320px] h-[110px] rounded-xl"></canvas>
+        </div>
+
+        <!-- 1. Choix du modèle -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-mf-cyan mb-2">1. Choisis ton modèle de voiture (8 disponibles)</label>
+          <div id="car-model-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <!-- 2. Choix de la couleur de carrosserie -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-mf-orange mb-2">2. Peinture & Livrée carrosserie</label>
+          <div id="car-livery-options" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        </div>
+
+        <!-- 3. Couleur des flammes de nitro -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-amber-400 mb-2">3. Couleur de la Nitro</label>
+          <div id="car-nitro-options" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-white/10 flex items-center justify-between gap-3 bg-black/30">
+        <span class="text-[11px] text-slate-400">Sauvegardé automatiquement sur ton appareil</span>
+        <button type="button" onclick="closeCarCustomizerModal()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-mf-orange to-mf-coral hover:brightness-110 font-bold text-xs sm:text-sm text-white shadow-lg shadow-mf-orange/25 transition cursor-pointer">
+          Valider & Fermer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // SYNCHRONISATION MULTIJOUEUR DU CREW (FIRESTORE)
+    // =========================================================================
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'motorfest-crew-guide';
+    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let crewUnsubscribe = null;
+    let activeCrewCode = localStorage.getItem('mf_crew_code') || '';
+    let pilotPseudo = localStorage.getItem('mf_pilot_pseudo') || '';
+    let pilotColor = localStorage.getItem('mf_pilot_color') || '#ff5500';
+    let selectedStarterIdx = 0;
+    let crewMembers = [];
+
+    window.getCrewMembersForPlaylist = (playlistId) => {
+      if (!activeCrewCode || !crewMembers.length) return [];
+      return crewMembers.filter(m =>
+        m.uid !== currentUser?.uid &&
+        ((Array.isArray(m.completed) && m.completed.includes(playlistId)) ||
+         (Array.isArray(m.inProgress) && m.inProgress.includes(playlistId)))
+      ).map(m => ({
+        pseudo: m.pseudo || 'Pilote',
+        color: m.color || '#00e5ff',
+        status: Array.isArray(m.completed) && m.completed.includes(playlistId) ? 'done' : 'doing'
+      }));
+    };
+
+    window.syncMyProgressToCrew = async () => {
+      if (!db || !currentUser || !activeCrewCode) return;
+      try {
+        const starterNames = ['Honda S2000 (2009)', 'Ford Mustang GT (2024)', 'BMW Z4 M40i (2019)'];
+        const memberRef = doc(db, 'artifacts', appId, 'public', 'data', `crew_${activeCrewCode}`, currentUser.uid);
+        await setDoc(memberRef, {
+          uid: currentUser.uid,
+          pseudo: pilotPseudo || `Pilote_${currentUser.uid.slice(0, 4).toUpperCase()}`,
+          color: pilotColor,
+          starterCar: starterNames[selectedStarterIdx] || starterNames[0],
+          completed: window.getCompletedPlaylists ? window.getCompletedPlaylists() : [],
+          inProgress: window.getInProgressPlaylists ? window.getInProgressPlaylists() : [],
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch (err) {
+        // Ignorer silencieusement en cas d'erreur réseau temporaire
+      }
+    };
+
+    window.setStarterForCrewSync = (idx) => {
+      selectedStarterIdx = idx;
+      window.syncMyProgressToCrew();
+    };
+
+    function subscribeToCrew(code) {
+      if (crewUnsubscribe) {
+        crewUnsubscribe();
+        crewUnsubscribe = null;
+      }
+      if (!db || !currentUser || !code) {
+        crewMembers = [];
+        renderCrewMembers();
+        if (window.renderPlaylists) window.renderPlaylists();
+        return;
+      }
+
+      const crewCol = collection(db, 'artifacts', appId, 'public', 'data', `crew_${code}`);
+      crewUnsubscribe = onSnapshot(crewCol, (snapshot) => {
+        const list = [];
+        snapshot.forEach(docSnap => {
+          list.push(docSnap.data());
+        });
+        list.sort((a, b) => (b.completed?.length || 0) - (a.completed?.length || 0));
+        crewMembers = list;
+        renderCrewMembers();
+        if (window.renderPlaylists) window.renderPlaylists();
+      }, (err) => {
+        console.error('Erreur synchronisation Crew:', err);
+      });
+    }
+
+    function updateCrewUIState() {
+      const pseudoInput = document.getElementById('crew-pseudo-input');
+      const codeInput = document.getElementById('crew-code-input');
+      const activeBanner = document.getElementById('crew-active-banner');
+      const codeDisplay = document.getElementById('crew-active-code-display');
+      const navBadge = document.getElementById('nav-crew-badge');
+
+      if (pseudoInput && pilotPseudo) pseudoInput.value = pilotPseudo;
+      document.querySelectorAll('.crew-color-btn').forEach(btn => {
+        if (btn.dataset.color === pilotColor) {
+          btn.classList.add('ring-2', 'ring-white', 'scale-110');
+        } else {
+          btn.classList.remove('ring-2', 'ring-white', 'scale-110');
+        }
+      });
+
+      if (activeCrewCode) {
+        if (codeInput) codeInput.value = activeCrewCode;
+        if (activeBanner) activeBanner.classList.remove('hidden');
+        if (codeDisplay) codeDisplay.textContent = activeCrewCode;
+        if (navBadge) {
+          navBadge.classList.remove('hidden');
+          navBadge.textContent = crewMembers.length;
+        }
+      } else {
+        if (activeBanner) activeBanner.classList.add('hidden');
+        if (navBadge) navBadge.classList.add('hidden');
+      }
+    }
+
+    function renderCrewMembers() {
+      const grid = document.getElementById('crew-members-grid');
+      const countEl = document.getElementById('crew-members-count');
+      const navBadge = document.getElementById('nav-crew-badge');
+      if (!grid) return;
+
+      if (countEl) countEl.textContent = crewMembers.length;
+      if (navBadge && activeCrewCode) {
+        navBadge.classList.remove('hidden');
+        navBadge.textContent = crewMembers.length;
+      }
+
+      if (!activeCrewCode) {
+        grid.innerHTML = `
+          <div class="glass-panel rounded-2xl p-6 text-center text-slate-400 text-xs sm:text-sm md:col-span-2 lg:col-span-3">
+            Rejoins ou crée un <strong class="text-white">Code de Crew</strong> ci-dessus pour voir l'avancée de tes amis en temps réel !
+          </div>
+        `;
+        return;
+      }
+
+      if (crewMembers.length === 0) {
+        grid.innerHTML = `
+          <div class="glass-panel rounded-2xl p-6 text-center text-slate-400 text-xs sm:text-sm md:col-span-2 lg:col-span-3">
+            Synchronisation des membres du Crew <strong class="text-mf-cyan">${activeCrewCode}</strong> en cours...
+          </div>
+        `;
+        return;
+      }
+
+      const totalPlaylists = window.getTotalPlaylistsCount ? window.getTotalPlaylistsCount() : 33;
+
+      grid.innerHTML = crewMembers.map((member, idx) => {
+        const isMe = member.uid === currentUser?.uid;
+        const doneCount = Array.isArray(member.completed) ? member.completed.length : 0;
+        const doingList = Array.isArray(member.inProgress) ? member.inProgress : [];
+        const pct = Math.round((doneCount / totalPlaylists) * 100);
+        const color = member.color || '#00e5ff';
+        const pseudo = member.pseudo || 'Pilote';
+        const currentTitles = doingList
+          .map(pid => window.getPlaylistTitleById ? window.getPlaylistTitleById(pid) : pid)
+          .filter(Boolean);
+
+        return `
+          <div onclick="openCrewMemberModal('${member.uid}')" class="hud-card rounded-2xl p-5 cursor-pointer flex flex-col justify-between ${isMe ? 'ring-2 ring-mf-cyan/70' : ''}">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-10 h-10 rounded-xl flex items-center justify-center font-display font-bold text-base text-slate-950 shrink-0 shadow-md" style="background-color: ${color}">
+                    ${pseudo.slice(0, 2).toUpperCase()}
+                  </div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <h4 class="font-display font-bold text-base sm:text-lg text-white truncate">${pseudo}</h4>
+                      ${isMe ? '<span class="px-1.5 py-0.5 text-[9px] font-bold uppercase rounded bg-mf-cyan/20 text-mf-cyan border border-mf-cyan/40">Toi</span>' : ''}
+                    </div>
+                    <div class="text-[11px] text-slate-400 truncate">🏎️ ${member.starterCar || 'Honda S2000 (2009)'}</div>
+                  </div>
+                </div>
+                <span class="font-display font-bold text-lg text-white">#${idx + 1}</span>
+              </div>
+
+              <div class="space-y-1.5 mb-3">
+                <div class="flex justify-between text-xs">
+                  <span class="text-slate-300 font-semibold">${doneCount} / ${totalPlaylists} Playlists</span>
+                  <span class="font-display font-bold" style="color: ${color}">${pct}%</span>
+                </div>
+                <div class="h-2 bg-slate-800 rounded-full overflow-hidden p-0.5">
+                  <div class="h-full rounded-full transition-all duration-500" style="width: ${pct}%; background-color: ${color}"></div>
+                </div>
+              </div>
+
+              ${
+                currentTitles.length > 0
+                  ? `<div class="p-2.5 rounded-xl bg-mf-orange/10 border border-mf-orange/25 text-xs">
+                      <span class="text-mf-orange font-bold uppercase text-[10px] block mb-0.5">⏳ En cours actuellement :</span>
+                      <span class="text-slate-200 line-clamp-2">${currentTitles.join(', ')}</span>
+                    </div>`
+                  : `<div class="p-2.5 rounded-xl bg-white/[0.03] border border-white/10 text-xs text-slate-400">
+                      Aucune playlist en cours signalée
+                    </div>`
+              }
+            </div>
+
+            <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between text-[11px] text-mf-cyan font-semibold">
+              <span>Voir le détail des missions</span>
+              <span>→</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.selectCrewColor = (hex) => {
+      pilotColor = hex;
+      localStorage.setItem('mf_pilot_color', hex);
+      updateCrewUIState();
+      window.syncMyProgressToCrew();
+    };
+
+    window.savePilotProfile = async () => {
+      const input = document.getElementById('crew-pseudo-input');
+      const val = (input?.value || '').trim();
+      if (val) {
+        pilotPseudo = val;
+        localStorage.setItem('mf_pilot_pseudo', pilotPseudo);
+      }
+      updateCrewUIState();
+      await window.syncMyProgressToCrew();
+      if (window.showHudToast) window.showHudToast('Profil Pilote sauvegardé', pilotPseudo || 'Pilote Motorfest', 'cyan');
+    };
+
+    window.joinCrewRoom = async () => {
+      const codeInput = document.getElementById('crew-code-input');
+      const pseudoInput = document.getElementById('crew-pseudo-input');
+      const cleanCode = (codeInput?.value || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+      if (!cleanCode) {
+        if (window.showHudToast) window.showHudToast('Code requis', 'Entre un code de Crew ou génère-en un nouveau.', 'orange');
+        return;
+      }
+      if (pseudoInput && pseudoInput.value.trim()) {
+        pilotPseudo = pseudoInput.value.trim();
+        localStorage.setItem('mf_pilot_pseudo', pilotPseudo);
+      }
+      activeCrewCode = cleanCode;
+      localStorage.setItem('mf_crew_code', activeCrewCode);
+      updateCrewUIState();
+      await window.syncMyProgressToCrew();
+      subscribeToCrew(activeCrewCode);
+      if (window.showHudToast) window.showHudToast('Crew rejoint !', `Salon ${activeCrewCode} synchronisé`, 'emerald');
+    };
+
+    window.generateAndJoinCrew = () => {
+      const randomCode = 'MF-' + Math.random().toString(36).substring(2, 6).toUpperCase();
+      const codeInput = document.getElementById('crew-code-input');
+      if (codeInput) codeInput.value = randomCode;
+      window.joinCrewRoom();
+    };
+
+    window.copyCrewCode = () => {
+      if (!activeCrewCode) return;
+      const temp = document.createElement('input');
+      temp.value = activeCrewCode;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      if (window.showHudToast) window.showHudToast('Code copié !', `Partage "${activeCrewCode}" à tes amis`, 'cyan');
+    };
+
+    window.leaveCrewRoom = async () => {
+      const oldCode = activeCrewCode;
+      if (db && currentUser && oldCode) {
+        try {
+          await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', `crew_${oldCode}`, currentUser.uid));
+        } catch (e) {
+          // Ignorer
+        }
+      }
+      activeCrewCode = '';
+      localStorage.removeItem('mf_crew_code');
+      subscribeToCrew('');
+      updateCrewUIState();
+      if (window.showHudToast) window.showHudToast('Salon quitté', `Tu as quitté le Crew ${oldCode}`, 'orange');
+    };
+
+    window.openCrewMemberModal = (uid) => {
+      const member = crewMembers.find(m => m.uid === uid);
+      if (!member) return;
+      const modal = document.getElementById('crew-member-modal');
+      const title = document.getElementById('crew-modal-title');
+      const body = document.getElementById('crew-modal-body');
+
+      title.textContent = `${member.pseudo || 'Pilote'} (${member.completed?.length || 0}/33)`;
+
+      const completedTitles = (member.completed || [])
+        .map(id => window.getPlaylistTitleById ? window.getPlaylistTitleById(id) : id)
+        .filter(Boolean);
+      const inProgTitles = (member.inProgress || [])
+        .map(id => window.getPlaylistTitleById ? window.getPlaylistTitleById(id) : id)
+        .filter(Boolean);
+
+      body.innerHTML = `
+        <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10">
+          <div class="text-[11px] uppercase tracking-wider text-slate-400">Véhicule de départ choisi</div>
+          <div class="font-bold text-white mt-0.5">🏎️ ${member.starterCar || 'Honda S2000 (2009)'}</div>
+        </div>
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-mf-orange mb-2">⏳ En cours (${inProgTitles.length})</div>
+          ${inProgTitles.length ? `<div class="flex flex-wrap gap-1.5">${inProgTitles.map(t => `<span class="px-2.5 py-1 rounded-lg bg-mf-orange/15 text-mf-orange border border-mf-orange/30 text-xs font-semibold">${t}</span>`).join('')}</div>` : '<p class="text-slate-400 text-xs">Aucune playlist en cours.</p>'}
+        </div>
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-2">✅ Playlists terminées (${completedTitles.length})</div>
+          ${completedTitles.length ? `<div class="flex flex-wrap gap-1.5">${completedTitles.map(t => `<span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-xs font-semibold">${t}</span>`).join('')}</div>` : '<p class="text-slate-400 text-xs">Aucune playlist terminée pour le moment.</p>'}
+        </div>
+      `;
+      modal.classList.remove('hidden');
+    };
+
+    window.closeCrewMemberModal = () => {
+      document.getElementById('crew-member-modal')?.classList.add('hidden');
+    };
+
+    async function initFirebaseCrew() {
+      const uidEl = document.getElementById('crew-my-uid');
+      if (!firebaseConfig) {
+        if (uidEl) uidEl.textContent = 'Mode hors-ligne (configuration cloud absente)';
+        return;
+      }
+      try {
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        onAuthStateChanged(auth, async (user) => {
+          currentUser = user;
+          if (!user) return;
+          if (uidEl) uidEl.textContent = user.uid;
+          if (!pilotPseudo) {
+            pilotPseudo = `Pilote_${user.uid.slice(0, 4).toUpperCase()}`;
+          }
+          updateCrewUIState();
+          if (activeCrewCode) {
+            await window.syncMyProgressToCrew();
+            subscribeToCrew(activeCrewCode);
+          }
+        });
+      } catch (err) {
+        if (uidEl) uidEl.textContent = 'Erreur de connexion au serveur Crew';
+      }
+    }
+
+    initFirebaseCrew();
+  </script>
+
+  <script>
+    // Polyfill de sécurité pour ctx.roundRect sur tous les navigateurs et appareils mobiles
+    if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+      CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, radii) {
+        const r = Math.min(typeof radii === 'number' ? radii : (Array.isArray(radii) ? radii[0] : 0), Math.abs(w) / 2, Math.abs(h) / 2);
+        this.moveTo(x + r, y);
+        this.arcTo(x + w, y, x + w, y + h, r);
+        this.arcTo(x + w, y + h, x, y + h, r);
+        this.arcTo(x, y + h, x, y, r);
+        this.arcTo(x, y, x + w, y, r);
+        this.closePath();
+        return this;
+      };
+    }
+
+    // Navigation immédiate enregistrée avant même les modules externes
+    function switchTab(tabName) {
+      const tabs = ['start', 'playlists', 'meta', 'tips', 'crew'];
+      tabs.forEach(t => {
+        const section = document.getElementById(`section-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        const mobileBtn = document.getElementById(`mobile-tab-${t}`);
+        if (!section) return;
+        if (t === tabName) {
+          section.classList.remove('hidden', 'animate-section');
+          section.style.display = 'block';
+          void section.offsetWidth;
+          section.classList.add('animate-section');
+          if (btn) {
+            btn.classList.add('active');
+            btn.classList.remove('text-slate-300', 'hover:bg-white/5');
+          }
+          if (mobileBtn) {
+            mobileBtn.classList.add('active', 'bg-gradient-to-br', 'from-mf-orange', 'to-mf-coral', 'text-white', 'shadow-md', 'shadow-mf-orange/30', 'font-bold');
+            mobileBtn.classList.remove('text-slate-400', 'font-semibold');
+          }
+        } else {
+          section.classList.add('hidden');
+          section.style.display = 'none';
+          if (btn) {
+            btn.classList.remove('active');
+            btn.classList.add('text-slate-300', 'hover:bg-white/5');
+          }
+          if (mobileBtn) {
+            mobileBtn.classList.remove('active', 'bg-gradient-to-br', 'from-mf-orange', 'to-mf-coral', 'text-white', 'shadow-md', 'shadow-mf-orange/30', 'font-bold');
+            mobileBtn.classList.add('text-slate-400', 'font-semibold');
+          }
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    window.switchTab = switchTab;
+
+    document.addEventListener('click', (e) => {
+      const tabTrigger = e.target.closest('[data-tab]');
+      if (tabTrigger) {
+        e.preventDefault();
+        switchTab(tabTrigger.getAttribute('data-tab'));
+      }
+    });
+  </script>
+
+  <script>
+    // =========================================================================
+    // PERSONNALISATION & RENDU DES 8 MODÈLES DE VOITURES CURSEUR EN DRIFT
+    // =========================================================================
+    const CAR_MODELS = [
+      { id: 'gt3rs', name: 'Porsche 911 GT3 RS', tag: 'Grip & Précision', desc: 'Aileron col-de-cygne, prises NACA et hanches larges' },
+      { id: 'hoonicorn', name: 'Hoonigan Hoonicorn RTR', tag: 'Drift Extrême', desc: 'Mustang 1965 bi-turbo apparents et jantes bronze' },
+      { id: 'f40', name: 'Ferrari F40', tag: 'Légende ST2', desc: 'Capot plongeant, prise NACA et grand aileron carré' },
+      { id: 'supra', name: 'Toyota GR Supra Drift', tag: 'Culture JDM', desc: 'Long capot sculpté, toit double bossage et aileron GT' },
+      { id: 'svj', name: 'Lamborghini Aventador SVJ', tag: 'V12 Furtif', desc: 'Lignes hexagonales agressives, prises Y et aileron SVJ' },
+      { id: 'gtr', name: 'Nissan GT-R R35 Nismo', tag: 'Godzilla AWD', desc: 'Liserés rouges Nismo, large calandre et 4 feux ronds' },
+      { id: 'rb18', name: 'Red Bull RB18 (F1)', tag: 'Alpha GP', desc: 'Monoplace à effet de sol, halo carbone et roues libres' },
+      { id: 'chiron', name: 'Bugatti Chiron Pur Sport', tag: 'Hypercar W16', desc: 'Ligne latérale en C signature et aileron fixe carbone' }
+    ];
+
+    const CAR_LIVERIES = [
+      { id: 'weissach', name: 'Gris & Noir', stops: ['#475569', '#94a3b8', '#cbd5e1', '#f1f5f9'], accent: '#090b10', rim: '#64748b' },
+      { id: 'stealth', name: 'Noir Carbone', stops: ['#090d16', '#1e293b', '#334155', '#475569'], accent: '#ff5500', rim: '#d97706' },
+      { id: 'motorfest', name: 'Orange Festival', stops: ['#9a3412', '#ea580c', '#ff5500', '#fb923c'], accent: '#090b10', rim: '#e2e8f0' },
+      { id: 'corsa', name: 'Rouge Corsa', stops: ['#7f1d1d', '#b91c1c', '#ef4444', '#f87171'], accent: '#090b10', rim: '#cbd5e1' },
+      { id: 'white', name: 'Blanc Racing', stops: ['#94a3b8', '#cbd5e1', '#f1f5f9', '#ffffff'], accent: '#ef4444', rim: '#334155' },
+      { id: 'cyan', name: 'Bleu Lagon', stops: ['#164e63', '#0284c7', '#00e5ff', '#7dd3fc'], accent: '#090b10', rim: '#f8fafc' }
+    ];
+
+    const CAR_NITROS = [
+      { id: 'cyan', name: 'Nitro Cyan', core: '#ffffff', mid: '#00e5ff', outer: '#ff5500' },
+      { id: 'orange', name: 'Flamme Pure', core: '#ffffff', mid: '#ffb700', outer: '#ff2a5f' },
+      { id: 'purple', name: 'Plasma Violet', core: '#ffffff', mid: '#c084fc', outer: '#6366f1' },
+      { id: 'emerald', name: 'Émeraude', core: '#ffffff', mid: '#34d399', outer: '#059669' }
+    ];
+
+    let carCustomConfig = {
+      model: 'gt3rs',
+      livery: 'weissach',
+      nitro: 'cyan',
+      enabled: true
+    };
+
+    try {
+      const savedCar = JSON.parse(localStorage.getItem('mf_cursor_car_config') || 'null');
+      if (savedCar && typeof savedCar === 'object') {
+        carCustomConfig = { ...carCustomConfig, ...savedCar };
+      }
+    } catch (e) {
+      // Garder la configuration par défaut
+    }
+
+    function saveCarCustomConfig() {
+      try {
+        localStorage.setItem('mf_cursor_car_config', JSON.stringify(carCustomConfig));
+      } catch (e) {
+        // Ignorer
+      }
+      updateCarSummaryText();
+    }
+
+    function updateCarSummaryText() {
+      const summaryEl = document.getElementById('crew-car-summary');
+      if (!summaryEl) return;
+      const m = CAR_MODELS.find(x => x.id === carCustomConfig.model) || CAR_MODELS[0];
+      const l = CAR_LIVERIES.find(x => x.id === carCustomConfig.livery) || CAR_LIVERIES[0];
+      summaryEl.textContent = carCustomConfig.enabled
+        ? `Modèle actuel : ${m.name} • Livrée ${l.name}`
+        : 'Voiture curseur désactivée';
+    }
+
+    const particleState = {
+      particles: [],
+      skidMarks: [],
+      mouseX: window.innerWidth * 0.5,
+      mouseY: window.innerHeight * 0.5
+    };
+
+    const cursorCar = {
+      x: window.innerWidth * 0.5,
+      y: window.innerHeight * 0.5,
+      vx: 0,
+      vy: 0,
+      heading: 0,
+      velocityAngle: 0,
+      slipAngle: 0,
+      steerAngle: 0,
+      speed: 0,
+      isDrifting: false,
+      driftIntensity: 0,
+      initialized: false
+    };
+
+    function normalizeAngle(angle) {
+      while (angle > Math.PI) angle -= Math.PI * 2;
+      while (angle < -Math.PI) angle += Math.PI * 2;
+      return angle;
+    }
+
+    function drawCursorCar(ctx, car, config = carCustomConfig) {
+      if (!car.initialized || !config.enabled) return;
+
+      const livery = CAR_LIVERIES.find(l => l.id === config.livery) || CAR_LIVERIES[0];
+      const nitro = CAR_NITROS.find(n => n.id === config.nitro) || CAR_NITROS[0];
+      const model = config.model || 'gt3rs';
+      const bodyRoll = Math.max(-2.4, Math.min(2.4, car.slipAngle * 2.6));
+      const isBraking = car.isDrifting || car.speed < 1.2;
+
+      ctx.save();
+      ctx.translate(car.x, car.y);
+      ctx.rotate(car.heading);
+
+      // Faisceaux réalistes des phares LED avant avec portée lumineuse progressive
+      if (model !== 'rb18') {
+        [-7.8, 7.8].forEach(lightY => {
+          const beamGrad = ctx.createLinearGradient(18, lightY, 118, lightY);
+          beamGrad.addColorStop(0, 'rgba(248, 250, 252, 0.55)');
+          beamGrad.addColorStop(0.28, 'rgba(0, 229, 255, 0.18)');
+          beamGrad.addColorStop(1, 'rgba(0, 229, 255, 0)');
+          ctx.fillStyle = beamGrad;
+          ctx.beginPath();
+          ctx.moveTo(19, lightY - 1.3);
+          ctx.lineTo(118, lightY - 17);
+          ctx.lineTo(118, lightY + 17);
+          ctx.lineTo(19, lightY + 1.3);
+          ctx.closePath();
+          ctx.fill();
+        });
+      }
+
+      // Halo rouge projeté sur l'asphalte par les feux stop lors du drift/freinage
+      if (isBraking) {
+        const brakeGlow = ctx.createRadialGradient(-23, 0, 2, -26, 0, 24);
+        brakeGlow.addColorStop(0, 'rgba(255, 26, 75, 0.45)');
+        brakeGlow.addColorStop(1, 'rgba(255, 26, 75, 0)');
+        ctx.fillStyle = brakeGlow;
+        ctx.beginPath();
+        ctx.arc(-25, 0, 24, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Flammes d'échappement personnalisées avec noyau incandescent et ondes de choc
+      if (car.speed > 1.1 || car.isDrifting) {
+        const flameLen = Math.min(46, 12 + car.speed * 1.45 + car.driftIntensity * 23 + Math.random() * 8);
+        const flameGrad = ctx.createLinearGradient(-21, 0, -21 - flameLen, 0);
+        flameGrad.addColorStop(0, nitro.core);
+        flameGrad.addColorStop(0.2, nitro.mid);
+        flameGrad.addColorStop(0.65, nitro.outer);
+        flameGrad.addColorStop(1, 'rgba(255, 42, 95, 0)');
+        ctx.fillStyle = flameGrad;
+
+        const exhaustOffsets =
+          model === 'hoonicorn' ? [-7.2, 7.2] :
+          model === 'f40' ? [-2.2, 0, 2.2] :
+          model === 'rb18' ? [0] :
+          [-4.2, 4.2];
+
+        exhaustOffsets.forEach(offsetY => {
+          ctx.beginPath();
+          ctx.moveTo(-20.8, offsetY - 1.7);
+          ctx.lineTo(-20.8 - flameLen, offsetY + (Math.random() - 0.5) * 1.5);
+          ctx.lineTo(-20.8, offsetY + 1.7);
+          ctx.closePath();
+          ctx.fill();
+        });
+      }
+
+      // Ombre réaliste portée au sol avec transfert de masse latéral
+      ctx.save();
+      ctx.fillStyle = 'rgba(2, 4, 10, 0.86)';
+      ctx.shadowBlur = car.isDrifting ? 18 : 14;
+      ctx.shadowColor = car.isDrifting ? nitro.mid : 'rgba(0, 0, 0, 0.95)';
+      ctx.beginPath();
+      ctx.roundRect(-22.8, -13.6 + bodyRoll * 0.7, 45.6, 27.2, model === 'hoonicorn' || model === 'f40' || model === 'svj' ? 4 : 9);
+      ctx.fill();
+      ctx.restore();
+
+      // Pneus arrière sport larges avec jantes et étriers de frein ventilés
+      const rimColor = model === 'hoonicorn' ? '#d97706' : model === 'gtr' ? '#ef4444' : livery.rim;
+      const rearWheelW = model === 'rb18' ? 10.6 : 9.4;
+      const rearWheelH = model === 'rb18' ? 5.2 : 4.2;
+      [-11.9, 11.9].forEach(wheelY => {
+        ctx.fillStyle = '#07090e';
+        ctx.beginPath();
+        ctx.roundRect(-16.2, wheelY - rearWheelH * 0.5, rearWheelW, rearWheelH, 1.3);
+        ctx.fill();
+        ctx.fillStyle = rimColor;
+        ctx.fillRect(-14.6, wheelY - 0.75, 6.2, 1.5);
+        if (model !== 'rb18') {
+          ctx.fillStyle = '#ef4444';
+          ctx.fillRect(-13.6, wheelY > 0 ? wheelY - 2.4 : wheelY + 1.4, 3.4, 1.0);
+        }
+      });
+
+      // Roues avant directionnelles avec contre-braquage réaliste
+      const frontWheelW = model === 'rb18' ? 9.6 : 8.8;
+      const frontWheelH = model === 'rb18' ? 4.6 : 4.0;
+      [-11.5, 11.5].forEach(wheelY => {
+        ctx.save();
+        ctx.translate(12.6, wheelY);
+        ctx.rotate(car.steerAngle);
+        ctx.fillStyle = '#07090e';
+        ctx.beginPath();
+        ctx.roundRect(-frontWheelW * 0.5, -frontWheelH * 0.5, frontWheelW, frontWheelH, 1.2);
+        ctx.fill();
+        ctx.fillStyle = rimColor;
+        ctx.fillRect(-3.1, -0.65, 6.2, 1.3);
+        if (model !== 'rb18') {
+          ctx.fillStyle = '#ef4444';
+          ctx.fillRect(-2.1, wheelY > 0 ? -2.3 : 1.3, 3.1, 0.95);
+        }
+        ctx.restore();
+      });
+
+      // Rétroviseurs aérodynamiques profilés (hors F1)
+      if (model !== 'rb18') {
+        ctx.fillStyle = livery.accent;
+        ctx.beginPath();
+        ctx.ellipse(6.4, -12.6, 2.5, 1.35, -0.32, 0, Math.PI * 2);
+        ctx.ellipse(6.4, 12.6, 2.5, 1.35, 0.32, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Dégradé principal métallisé verni (reflet de lumière zénithale)
+      const bodyGrad = ctx.createLinearGradient(-22, -12, 23, 12);
+      bodyGrad.addColorStop(0, livery.stops[0]);
+      bodyGrad.addColorStop(0.25, livery.stops[1]);
+      bodyGrad.addColorStop(0.5, livery.stops[3]);
+      bodyGrad.addColorStop(0.75, livery.stops[2]);
+      bodyGrad.addColorStop(1, livery.stops[0]);
+      ctx.fillStyle = bodyGrad;
+
+      // Fonction utilitaire pour dessiner l'habitacle intérieur réaliste (baquets + volant)
+      const drawCockpitInterior = (seatX, wheelX) => {
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.roundRect(seatX - 2.4, -4.3, 4.8, 3.1, 1);
+        ctx.roundRect(seatX - 2.4, 1.2, 4.8, 3.1, 1);
+        ctx.fill();
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(seatX - 1.2, -3.6, 2.2, 0.5);
+        ctx.fillRect(seatX - 1.2, -2.5, 2.2, 0.5);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.0;
+        ctx.beginPath();
+        ctx.arc(wheelX, -2.7, 1.3, -Math.PI * 0.5, Math.PI * 0.5);
+        ctx.stroke();
+      };
+
+      if (model === 'hoonicorn') {
+        // Silhouette musclée Ford Mustang 1965 Widebody avec passages de roues élargis
+        ctx.beginPath();
+        ctx.moveTo(21.8, -9.8);
+        ctx.quadraticCurveTo(23.2, 0, 21.8, 9.8);
+        ctx.lineTo(16.0, 12.6);
+        ctx.lineTo(8.5, 11.6);
+        ctx.lineTo(-7.5, 11.6);
+        ctx.lineTo(-10.5, 12.8);
+        ctx.lineTo(-20.8, 12.2);
+        ctx.quadraticCurveTo(-22.2, 0, -20.8, -12.2);
+        ctx.lineTo(-10.5, -12.8);
+        ctx.lineTo(-7.5, -11.6);
+        ctx.lineTo(8.5, -11.6);
+        ctx.lineTo(16.0, -12.6);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.45)';
+        ctx.lineWidth = 0.75;
+        ctx.strokeRect(-5.5, -11.2, 11.5, 22.4);
+
+        ctx.fillStyle = '#090b10';
+        ctx.fillRect(21.2, -10.2, 1.6, 20.4);
+        ctx.fillRect(-22.2, -10.8, 1.8, 21.6);
+
+        ctx.fillStyle = livery.accent;
+        ctx.fillRect(-20.5, -3.5, 42.0, 2.2);
+        ctx.fillRect(-20.5, 1.3, 42.0, 2.2);
+
+        [-3.4, 3.4].forEach(ty => {
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath();
+          ctx.arc(13.8, ty, 3.0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#e2e8f0';
+          ctx.beginPath();
+          ctx.arc(14.0, ty, 2.3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#334155';
+          ctx.beginPath();
+          ctx.arc(14.2, ty, 1.1, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        ctx.fillStyle = '#05070c';
+        ctx.beginPath();
+        ctx.roundRect(-14.2, -7.2, 21.2, 14.4, 2.5);
+        ctx.fill();
+        drawCockpitInterior(-1.5, 2.2);
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+        ctx.lineWidth = 1.0;
+        ctx.beginPath();
+        ctx.moveTo(-4.5, -5.8); ctx.lineTo(-4.5, 5.8);
+        ctx.moveTo(-10.5, -5.2); ctx.lineTo(-4.5, 0); ctx.lineTo(-10.5, 5.2);
+        ctx.stroke();
+
+        const hGlass = ctx.createLinearGradient(2.8, -6, 7.2, 6);
+        hGlass.addColorStop(0, 'rgba(226, 232, 240, 0.68)');
+        hGlass.addColorStop(0.5, 'rgba(255, 255, 255, 0.85)');
+        hGlass.addColorStop(1, 'rgba(148, 163, 184, 0.35)');
+        ctx.fillStyle = hGlass;
+        ctx.fillRect(3.0, -6.2, 3.8, 12.4);
+
+        ctx.fillStyle = livery.accent;
+        ctx.fillRect(-22.6, -12.0, 2.5, 24.0);
+
+        ctx.fillStyle = '#fef08a';
+        [-8.6, -6.2, 6.2, 8.6].forEach(hy => {
+          ctx.beginPath();
+          ctx.arc(21.4, hy, 1.1, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        ctx.fillStyle = isBraking ? '#ff1a4b' : '#ef4444';
+        [-9.2, -7.2, -5.2, 5.2, 7.2, 9.2].forEach(ry => {
+          ctx.fillRect(-22.0, ry - 0.6, 1.6, 1.2);
+        });
+      } else if (model === 'f40') {
+        // Silhouette coin emblématique Ferrari F40 Pininfarina
+        ctx.beginPath();
+        ctx.moveTo(22.4, -8.2);
+        ctx.quadraticCurveTo(23.4, 0, 22.4, 8.2);
+        ctx.lineTo(10.2, 11.8);
+        ctx.lineTo(-20.6, 12.3);
+        ctx.lineTo(-21.6, -12.3);
+        ctx.lineTo(10.2, -11.8);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = '#090b10';
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(21.5, -8.4); ctx.lineTo(-20.5, -11.8);
+        ctx.moveTo(21.5, 8.4); ctx.lineTo(-20.5, 11.8);
+        ctx.moveTo(10.5, -11.2); ctx.lineTo(10.5, 11.2);
+        ctx.stroke();
+
+        ctx.fillStyle = '#05070c';
+        ctx.beginPath();
+        ctx.moveTo(16.8, -4.4); ctx.lineTo(11.8, -5.6); ctx.lineTo(11.8, -3.0); ctx.closePath();
+        ctx.moveTo(16.8, 4.4); ctx.lineTo(11.8, 5.6); ctx.lineTo(11.8, 3.0); ctx.closePath();
+        ctx.fill();
+        ctx.fillRect(-4.0, -11.5, 8.2, 1.9);
+        ctx.fillRect(-4.0, 9.6, 8.2, 1.9);
+
+        ctx.fillStyle = '#05070c';
+        ctx.beginPath();
+        ctx.roundRect(-15.2, -6.9, 25.4, 13.8, 2.2);
+        ctx.fill();
+        drawCockpitInterior(0.5, 4.2);
+
+        ctx.fillStyle = '#dc2626';
+        ctx.fillRect(-13.2, -3.6, 7.8, 2.4);
+        ctx.fillRect(-13.2, 1.2, 7.8, 2.4);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(-12.5, -0.7, 6.8, 1.4);
+
+        ctx.strokeStyle = 'rgba(226, 232, 240, 0.35)';
+        ctx.lineWidth = 0.8;
+        [-13.5, -11.2, -8.9, -6.6].forEach(lx => {
+          ctx.beginPath();
+          ctx.moveTo(lx, -5.6);
+          ctx.lineTo(lx, 5.6);
+          ctx.stroke();
+        });
+
+        const fGlass = ctx.createLinearGradient(4.5, -6, 10, 6);
+        fGlass.addColorStop(0, 'rgba(226, 232, 240, 0.68)');
+        fGlass.addColorStop(0.5, 'rgba(255, 255, 255, 0.85)');
+        fGlass.addColorStop(1, 'rgba(148, 163, 184, 0.35)');
+        ctx.fillStyle = fGlass;
+        ctx.beginPath();
+        ctx.moveTo(4.6, -5.8);
+        ctx.lineTo(9.4, -5.0);
+        ctx.quadraticCurveTo(10.8, 0, 9.4, 5.0);
+        ctx.lineTo(4.6, 5.8);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = livery.stops[2];
+        ctx.strokeStyle = livery.accent;
+        ctx.lineWidth = 1;
+        ctx.fillRect(-22.4, -12.5, 4.0, 25.0);
+        ctx.strokeRect(-22.4, -12.5, 4.0, 25.0);
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(18.6, -9.2, 2.7, 3.3);
+        ctx.fillRect(18.6, 5.9, 2.7, 3.3);
+
+        ctx.fillStyle = isBraking ? '#ff1a4b' : '#ef4444';
+        [-8.6, -5.3, 5.3, 8.6].forEach(ry => {
+          ctx.beginPath();
+          ctx.arc(-21.7, ry, 1.35, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      } else if (model === 'supra') {
+        // Silhouette coupé japonais Toyota GR Supra A90 sculptée
+        ctx.beginPath();
+        ctx.moveTo(22.2, -4.4);
+        ctx.quadraticCurveTo(24.0, 0, 22.2, 4.4);
+        ctx.quadraticCurveTo(18.2, 11.6, 8.6, 11.5);
+        ctx.quadraticCurveTo(-2.0, 9.6, -9.2, 12.4);
+        ctx.quadraticCurveTo(-18.6, 12.1, -21.4, 7.2);
+        ctx.quadraticCurveTo(-22.4, 0, -21.4, -7.2);
+        ctx.quadraticCurveTo(-18.6, -12.1, -9.2, -12.4);
+        ctx.quadraticCurveTo(-2.0, -9.6, 8.6, -11.5);
+        ctx.quadraticCurveTo(18.2, -11.6, 22.2, -4.4);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+        ctx.lineWidth = 1.0;
+        ctx.beginPath();
+        ctx.moveTo(19.5, -2.6); ctx.lineTo(8.0, -4.2);
+        ctx.moveTo(19.5, 2.6); ctx.lineTo(8.0, 4.2);
+        ctx.stroke();
+
+        ctx.fillStyle = livery.accent;
+        ctx.fillRect(-6.8, -11.0, 13.8, 1.6);
+        ctx.fillRect(-6.8, 9.4, 13.8, 1.6);
+
+        ctx.fillStyle = '#05070c';
+        ctx.beginPath();
+        ctx.roundRect(-14.2, -6.5, 21.4, 13.0, 4.5);
+        ctx.fill();
+        drawCockpitInterior(-2.2, 1.8);
+
+        ctx.fillStyle = livery.stops[2];
+        ctx.beginPath();
+        ctx.roundRect(-7.8, -4.6, 9.2, 4.1, 2.0);
+        ctx.roundRect(-7.8, 0.5, 9.2, 4.1, 2.0);
+        ctx.fill();
+
+        const sGlass = ctx.createLinearGradient(2.4, -5.5, 6.8, 5.5);
+        sGlass.addColorStop(0, 'rgba(226, 232, 240, 0.68)');
+        sGlass.addColorStop(0.5, 'rgba(255, 255, 255, 0.85)');
+        sGlass.addColorStop(1, 'rgba(148, 163, 184, 0.35)');
+        ctx.fillStyle = sGlass;
+        ctx.fillRect(2.6, -5.4, 3.8, 10.8);
+
+        ctx.fillStyle = '#090b10';
+        ctx.strokeStyle = livery.accent;
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.roundRect(-23.0, -12.0, 3.8, 24.0, 1.3);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(17.8, -8.6, 3.4, 1.6);
+        ctx.fillRect(17.8, 7.0, 3.4, 1.6);
+        ctx.strokeStyle = isBraking ? '#ff1a4b' : '#ef4444';
+        ctx.lineWidth = 1.9;
+        ctx.beginPath();
+        ctx.moveTo(-21.3, -7.8);
+        ctx.quadraticCurveTo(-22.0, 0, -21.3, 7.8);
+        ctx.stroke();
+      } else if (model === 'svj') {
+        // Silhouette furtive anguleuse Lamborghini Aventador SVJ
+        ctx.beginPath();
+        ctx.moveTo(23.4, -3.2);
+        ctx.lineTo(23.4, 3.2);
+        ctx.lineTo(17.2, 11.4);
+        ctx.lineTo(7.5, 11.2);
+        ctx.lineTo(4.0, 12.9);
+        ctx.lineTo(-18.5, 12.7);
+        ctx.lineTo(-21.8, 8.6);
+        ctx.lineTo(-21.8, -8.6);
+        ctx.lineTo(-18.5, -12.7);
+        ctx.lineTo(4.0, -12.9);
+        ctx.lineTo(7.5, -11.2);
+        ctx.lineTo(17.2, -11.4);
+        ctx.closePath();
+        ctx.fill();
+
+        // Capot avant sculpté & prises d'air latérales SVJ en carbone
+        ctx.fillStyle = livery.accent;
+        ctx.beginPath();
+        ctx.moveTo(22.0, -2.5);
+        ctx.lineTo(12.0, -5.8);
+        ctx.lineTo(12.0, 5.8);
+        ctx.lineTo(22.0, 2.5);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#090b10';
+        ctx.beginPath();
+        ctx.moveTo(3.5, -12.4); ctx.lineTo(-5.5, -11.6); ctx.lineTo(-3.0, -9.2); ctx.closePath();
+        ctx.moveTo(3.5, 12.4); ctx.lineTo(-5.5, 11.6); ctx.lineTo(-3.0, 9.2); ctx.closePath();
+        ctx.fill();
+
+        // Habitacle hexagonal & capot moteur V12 à persiennes carbone
+        ctx.fillStyle = '#05070c';
+        ctx.beginPath();
+        ctx.moveTo(11.2, -5.4);
+        ctx.lineTo(3.5, -7.2);
+        ctx.lineTo(-15.5, -5.8);
+        ctx.lineTo(-15.5, 5.8);
+        ctx.lineTo(3.5, 7.2);
+        ctx.lineTo(11.2, 5.4);
+        ctx.closePath();
+        ctx.fill();
+        drawCockpitInterior(1.2, 4.8);
+
+        // Persiennes V12 arrière
+        ctx.strokeStyle = 'rgba(203, 213, 225, 0.35)';
+        ctx.lineWidth = 0.9;
+        [-13.5, -10.8, -8.1, -5.4].forEach(lx => {
+          ctx.beginPath();
+          ctx.moveTo(lx, -4.4);
+          ctx.lineTo(lx + 1.2, 4.4);
+          ctx.stroke();
+        });
+
+        // Pare-brise furtif
+        const svjGlass = ctx.createLinearGradient(4, -6, 11, 6);
+        svjGlass.addColorStop(0, 'rgba(226, 232, 240, 0.72)');
+        svjGlass.addColorStop(1, 'rgba(148, 163, 184, 0.35)');
+        ctx.fillStyle = svjGlass;
+        ctx.beginPath();
+        ctx.moveTo(4.5, -6.2); ctx.lineTo(10.6, -4.6); ctx.lineTo(10.6, 4.6); ctx.lineTo(4.5, 6.2);
+        ctx.closePath();
+        ctx.fill();
+
+        // Grand aileron arrière carbone SVJ
+        ctx.fillStyle = '#090b10';
+        ctx.strokeStyle = livery.stops[2];
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.roundRect(-23.5, -12.6, 4.2, 25.2, 1.2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Phares LED en Y & feux arrière
+        ctx.strokeStyle = '#f8fafc';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(19.2, -9.2); ctx.lineTo(21.6, -6.5);
+        ctx.moveTo(19.2, 9.2); ctx.lineTo(21.6, 6.5);
+        ctx.stroke();
+
+        ctx.fillStyle = isBraking ? '#ff1a4b' : '#ef4444';
+        ctx.fillRect(-21.6, -9.5, 1.5, 6.5);
+        ctx.fillRect(-21.6, 3.0, 1.5, 6.5);
+      } else if (model === 'gtr') {
+        // Silhouette musclée Nissan GT-R R35 Nismo
+        ctx.beginPath();
+        ctx.moveTo(21.8, -8.8);
+        ctx.quadraticCurveTo(23.2, 0, 21.8, 8.8);
+        ctx.lineTo(16.8, 11.8);
+        ctx.lineTo(-19.8, 11.9);
+        ctx.quadraticCurveTo(-21.6, 0, -19.8, -11.9);
+        ctx.lineTo(16.8, -11.8);
+        ctx.closePath();
+        ctx.fill();
+
+        // Liserés rouges Nismo
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(21.4, -9.2, 1.3, 18.4);
+        ctx.fillRect(-8.5, -11.7, 16.5, 1.1);
+        ctx.fillRect(-8.5, 10.6, 16.5, 1.1);
+
+        // Extracteurs NACA sur le capot
+        ctx.fillStyle = '#090b10';
+        ctx.fillRect(13.5, -5.2, 3.6, 1.8);
+        ctx.fillRect(13.5, 3.4, 3.6, 1.8);
+        ctx.fillRect(8.2, -11.2, 1.8, 3.4);
+        ctx.fillRect(8.2, 7.8, 1.8, 3.4);
+
+        // Habitacle GT-R R35
+        ctx.fillStyle = '#05070c';
+        ctx.beginPath();
+        ctx.roundRect(-13.8, -6.9, 20.8, 13.8, 3.0);
+        ctx.fill();
+        drawCockpitInterior(-1.4, 2.4);
+
+        ctx.fillStyle = livery.stops[2];
+        ctx.beginPath();
+        ctx.roundRect(-6.8, -5.4, 9.2, 10.8, 2.0);
+        ctx.fill();
+
+        const gtrGlass = ctx.createLinearGradient(2.8, -6, 7.2, 6);
+        gtrGlass.addColorStop(0, 'rgba(226, 232, 240, 0.7)');
+        gtrGlass.addColorStop(1, 'rgba(148, 163, 184, 0.35)');
+        ctx.fillStyle = gtrGlass;
+        ctx.fillRect(3.0, -6.0, 3.8, 12.0);
+
+        // Aileron carbone Nismo
+        ctx.fillStyle = '#090b10';
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.roundRect(-22.4, -11.4, 3.5, 22.8, 1.2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Phares LED & quadruple feux ronds GT-R
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(18.0, -8.8, 3.2, 1.8);
+        ctx.fillRect(18.0, 7.0, 3.2, 1.8);
+
+        ctx.fillStyle = isBraking ? '#ff1a4b' : '#ef4444';
+        [[-8.5, 1.7], [-5.3, 1.3], [5.3, 1.3], [8.5, 1.7]].forEach(([ry, rad]) => {
+          ctx.beginPath();
+          ctx.arc(-20.6, ry, rad, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      } else if (model === 'rb18') {
+        // Monoplace Formule 1 Red Bull RB18 (Alpha GP)
+        ctx.fillStyle = '#090b10';
+        ctx.strokeStyle = '#ffb700';
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.roundRect(18.2, -12.8, 4.8, 25.6, 1.2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath();
+        ctx.moveTo(22.6, -2.0);
+        ctx.lineTo(22.6, 2.0);
+        ctx.lineTo(8.5, 3.4);
+        ctx.lineTo(5.5, 9.2);
+        ctx.lineTo(-9.5, 8.6);
+        ctx.lineTo(-18.5, 3.2);
+        ctx.lineTo(-18.5, -3.2);
+        ctx.lineTo(-9.5, -8.6);
+        ctx.lineTo(5.5, -9.2);
+        ctx.lineTo(8.5, -3.4);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#ffb700';
+        ctx.fillRect(13.5, -1.6, 7.5, 3.2);
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(-15.5, -1.4, 9.5, 2.8);
+
+        // Cockpit ouvert avec casque pilote et Halo
+        ctx.fillStyle = '#05070c';
+        ctx.beginPath();
+        ctx.ellipse(0.5, 0, 5.2, 2.8, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#00e5ff';
+        ctx.beginPath();
+        ctx.arc(-0.8, 0, 1.9, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(4.8, 0);
+        ctx.lineTo(1.5, 0);
+        ctx.quadraticCurveTo(-2.5, -2.6, -3.8, -1.5);
+        ctx.moveTo(1.5, 0);
+        ctx.quadraticCurveTo(-2.5, 2.6, -3.8, 1.5);
+        ctx.stroke();
+
+        // Grand aileron arrière DRS
+        ctx.fillStyle = '#090b10';
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.roundRect(-23.2, -9.6, 4.4, 19.2, 1.0);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = isBraking ? '#ff1a4b' : '#ef4444';
+        ctx.fillRect(-20.4, -1.3, 1.8, 2.6);
+      } else if (model === 'chiron') {
+        // Silhouette sculptée Bugatti Chiron Pur Sport
+        ctx.beginPath();
+        ctx.moveTo(21.4, -6.2);
+        ctx.quadraticCurveTo(23.8, 0, 21.4, 6.2);
+        ctx.quadraticCurveTo(17.5, 12.2, 8.0, 12.0);
+        ctx.lineTo(-17.8, 12.2);
+        ctx.quadraticCurveTo(-21.8, 7.5, -21.8, 0);
+        ctx.quadraticCurveTo(-21.8, -7.5, -17.8, -12.2);
+        ctx.lineTo(8.0, -12.0);
+        ctx.quadraticCurveTo(17.5, -12.2, 21.4, -6.2);
+        ctx.closePath();
+        ctx.fill();
+
+        // Capot avant bicolore carbone
+        ctx.fillStyle = livery.accent;
+        ctx.beginPath();
+        ctx.moveTo(22.2, -3.2);
+        ctx.quadraticCurveTo(23.4, 0, 22.2, 3.2);
+        ctx.lineTo(9.5, 5.4);
+        ctx.lineTo(9.5, -5.4);
+        ctx.closePath();
+        ctx.fill();
+
+        // Arête centrale signature Bugatti
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+        ctx.lineWidth = 1.0;
+        ctx.beginPath();
+        ctx.moveTo(22.5, 0);
+        ctx.lineTo(-20.5, 0);
+        ctx.stroke();
+
+        // Signature latérale en « C »
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(4.5, -11.5);
+        ctx.quadraticCurveTo(-5.5, -9.2, -8.5, -11.6);
+        ctx.moveTo(4.5, 11.5);
+        ctx.quadraticCurveTo(-5.5, 9.2, -8.5, 11.6);
+        ctx.stroke();
+
+        // Habitacle avancé & bloc W16 apparent
+        ctx.fillStyle = '#05070c';
+        ctx.beginPath();
+        ctx.roundRect(-14.5, -6.8, 24.5, 13.6, 3.5);
+        ctx.fill();
+        drawCockpitInterior(0.5, 4.0);
+
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(-13.2, -3.5, 8.2, 7.0);
+        ctx.fillStyle = '#00e5ff';
+        ctx.fillRect(-12.2, -2.2, 6.2, 1.1);
+        ctx.fillRect(-12.2, 1.1, 6.2, 1.1);
+
+        // Pare-brise panoramique Chiron
+        const cGlass = ctx.createLinearGradient(4.5, -6, 10, 6);
+        cGlass.addColorStop(0, 'rgba(226, 232, 240, 0.72)');
+        cGlass.addColorStop(1, 'rgba(148, 163, 184, 0.35)');
+        ctx.fillStyle = cGlass;
+        ctx.beginPath();
+        ctx.moveTo(4.6, -5.8);
+        ctx.lineTo(8.8, -4.8);
+        ctx.quadraticCurveTo(10.4, 0, 8.8, 4.8);
+        ctx.lineTo(4.6, 5.8);
+        ctx.closePath();
+        ctx.fill();
+
+        // Aileron fixe carbone Pur Sport
+        ctx.fillStyle = '#090b10';
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.roundRect(-23.0, -11.6, 3.6, 23.2, 1.2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Quadruple optiques LED avant & barre LED arrière
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(18.4, -8.8, 2.8, 1.5);
+        ctx.fillRect(18.4, 7.3, 2.8, 1.5);
+
+        ctx.strokeStyle = isBraking ? '#ff1a4b' : '#ef4444';
+        ctx.lineWidth = 2.1;
+        ctx.beginPath();
+        ctx.moveTo(-21.2, -8.8);
+        ctx.lineTo(-21.2, 8.8);
+        ctx.stroke();
+      } else {
+        // Modèle par défaut : Porsche 911 GT3 RS (992) haute précision
+        ctx.beginPath();
+        ctx.moveTo(21.6, -5.8);
+        ctx.bezierCurveTo(23.8, -2.5, 23.8, 2.5, 21.6, 5.8);
+        ctx.quadraticCurveTo(18.6, 11.5, 10.6, 11.8);
+        ctx.quadraticCurveTo(0, 10.0, -7.6, 12.7);
+        ctx.quadraticCurveTo(-17.6, 12.8, -21.4, 8.2);
+        ctx.quadraticCurveTo(-22.6, 0, -21.4, -8.2);
+        ctx.quadraticCurveTo(-17.6, -12.8, -7.6, -12.7);
+        ctx.quadraticCurveTo(0, -10.0, 10.6, -11.8);
+        ctx.quadraticCurveTo(18.6, -11.5, 21.6, -5.8);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.35)';
+        ctx.lineWidth = 0.75;
+        ctx.beginPath();
+        ctx.moveTo(7.2, -11.2); ctx.quadraticCurveTo(4.5, -10.2, -4.5, -11.5);
+        ctx.moveTo(7.2, 11.2); ctx.quadraticCurveTo(4.5, 10.2, -4.5, 11.5);
+        ctx.stroke();
+
+        ctx.fillStyle = livery.accent;
+        ctx.beginPath();
+        ctx.moveTo(20.7, -4.4);
+        ctx.quadraticCurveTo(21.9, 0, 20.7, 4.4);
+        ctx.lineTo(9.0, 5.2);
+        ctx.lineTo(9.0, -5.2);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#090b10';
+        ctx.fillRect(10.5, -10.4, 4.2, 1.3);
+        ctx.fillRect(10.5, 9.1, 4.2, 1.3);
+        ctx.fillRect(-6.8, -10.7, 15.0, 1.4);
+        ctx.fillRect(-6.8, 9.3, 15.0, 1.4);
+
+        ctx.fillStyle = '#334155';
+        ctx.beginPath();
+        ctx.moveTo(17.6, -4.2); ctx.lineTo(12.2, -5.2); ctx.lineTo(12.2, -2.2); ctx.closePath();
+        ctx.moveTo(17.6, 4.2); ctx.lineTo(12.2, 5.2); ctx.lineTo(12.2, 2.2); ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#05070c';
+        ctx.beginPath();
+        ctx.moveTo(9.2, -6.6);
+        ctx.quadraticCurveTo(11.4, 0, 9.2, 6.6);
+        ctx.lineTo(-12.6, 5.2);
+        ctx.quadraticCurveTo(-14.4, 0, -12.6, -5.2);
+        ctx.closePath();
+        ctx.fill();
+        drawCockpitInterior(-1.2, 3.2);
+
+        ctx.fillStyle = '#111827';
+        ctx.beginPath();
+        ctx.roundRect(-5.0, -4.8, 8.4, 9.6, 2.2);
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        ctx.lineWidth = 0.8;
+        [-11.2, -9.2, -7.2].forEach(lx => {
+          ctx.beginPath();
+          ctx.moveTo(lx, -3.8);
+          ctx.lineTo(lx, 3.8);
+          ctx.stroke();
+        });
+
+        const glassGrad = ctx.createLinearGradient(3.5, -6, 10, 6);
+        glassGrad.addColorStop(0, 'rgba(226, 232, 240, 0.68)');
+        glassGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.85)');
+        glassGrad.addColorStop(1, 'rgba(255, 255, 255, 0.42)');
+        ctx.fillStyle = glassGrad;
+        ctx.beginPath();
+        ctx.moveTo(4.5, -5.6);
+        ctx.lineTo(8.6, -5.0);
+        ctx.quadraticCurveTo(10.2, 0, 8.6, 5.0);
+        ctx.lineTo(4.5, 5.6);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#090b10';
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 0.95;
+        ctx.beginPath();
+        ctx.roundRect(-23.4, -12.8, 4.6, 25.6, 1.4);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(-20.2, -4.8, 2.4, 1.2);
+        ctx.fillRect(-20.2, 3.6, 2.4, 1.2);
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.ellipse(18.6, -7.8, 2.2, 1.3, -0.35, 0, Math.PI * 2);
+        ctx.ellipse(18.6, 7.8, 2.2, 1.3, 0.35, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = isBraking ? '#ff1a4b' : '#ef4444';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(-21.0, -8.4);
+        ctx.quadraticCurveTo(-22.1, 0, -21.0, 8.4);
+        ctx.stroke();
+      }
+
+      // Reflet spéculaire dynamique sur la carrosserie selon l'angle de la voiture
+      const glossGrad = ctx.createLinearGradient(-18, -10 + bodyRoll * 2, 18, 10 + bodyRoll * 2);
+      glossGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+      glossGrad.addColorStop(0.45, 'rgba(255, 255, 255, 0.16)');
+      glossGrad.addColorStop(0.55, 'rgba(255, 255, 255, 0.04)');
+      glossGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = glossGrad;
+      ctx.beginPath();
+      ctx.roundRect(-20, -10, 40, 20, 6);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function renderCarPreviewCanvas() {
+      const previewCanvas = document.getElementById('car-preview-canvas');
+      if (!previewCanvas) return;
+      const pCtx = previewCanvas.getContext('2d');
+      pCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+
+      // Lignes de piste stylisées
+      pCtx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+      pCtx.setLineDash([12, 10]);
+      pCtx.lineWidth = 2;
+      pCtx.beginPath();
+      pCtx.moveTo(10, 55);
+      pCtx.lineTo(310, 55);
+      pCtx.stroke();
+      pCtx.setLineDash([]);
+
+      if (!carCustomConfig.enabled) {
+        pCtx.fillStyle = '#94a3b8';
+        pCtx.font = 'bold 12px sans-serif';
+        pCtx.textAlign = 'center';
+        pCtx.fillText('Voiture curseur masquée', 160, 59);
+        return;
+      }
+
+      pCtx.save();
+      pCtx.translate(165, 55);
+      pCtx.scale(2.1, 2.1);
+      drawCursorCar(pCtx, {
+        x: 0,
+        y: 0,
+        heading: -0.14,
+        steerAngle: 0.25,
+        speed: 6,
+        slipAngle: 0.35,
+        isDrifting: true,
+        driftIntensity: 0.7,
+        initialized: true
+      }, carCustomConfig);
+      pCtx.restore();
+    }
+
+    function renderCarCustomizerUI() {
+      const modelsEl = document.getElementById('car-model-options');
+      const liveriesEl = document.getElementById('car-livery-options');
+      const nitrosEl = document.getElementById('car-nitro-options');
+      const toggleEl = document.getElementById('car-enabled-toggle');
+
+      if (toggleEl) toggleEl.checked = !!carCustomConfig.enabled;
+
+      if (modelsEl) {
+        modelsEl.innerHTML = CAR_MODELS.map(m => {
+          const active = carCustomConfig.model === m.id;
+          return `
+            <button type="button" onclick="setCursorCarModel('${m.id}')" class="p-3 rounded-2xl border text-left transition cursor-pointer ${
+              active
+                ? 'bg-mf-orange/20 border-mf-orange ring-1 ring-mf-orange shadow-md'
+                : 'bg-white/[0.04] border-white/10 hover:bg-white/[0.08]'
+            }">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-display font-bold text-sm text-white">${m.name}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-black/50 text-mf-cyan">${m.tag}</span>
+              </div>
+              <p class="text-[11px] text-slate-300 mt-1">${m.desc}</p>
+            </button>
+          `;
+        }).join('');
+      }
+
+      if (liveriesEl) {
+        liveriesEl.innerHTML = CAR_LIVERIES.map(l => {
+          const active = carCustomConfig.livery === l.id;
+          return `
+            <button type="button" onclick="setCursorCarLivery('${l.id}')" class="p-2.5 rounded-xl border flex items-center gap-2.5 transition cursor-pointer ${
+              active
+                ? 'bg-white/15 border-white ring-1 ring-white'
+                : 'bg-white/[0.03] border-white/10 hover:bg-white/[0.08]'
+            }">
+              <span class="w-5 h-5 rounded-full shrink-0 border border-white/30" style="background: linear-gradient(135deg, ${l.stops[1]}, ${l.stops[3]})"></span>
+              <span class="text-xs font-semibold text-white truncate">${l.name}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      if (nitrosEl) {
+        nitrosEl.innerHTML = CAR_NITROS.map(n => {
+          const active = carCustomConfig.nitro === n.id;
+          return `
+            <button type="button" onclick="setCursorCarNitro('${n.id}')" class="p-2.5 rounded-xl border flex items-center gap-2 transition cursor-pointer ${
+              active
+                ? 'bg-white/15 border-amber-400 ring-1 ring-amber-400'
+                : 'bg-white/[0.03] border-white/10 hover:bg-white/[0.08]'
+            }">
+              <span class="w-4 h-4 rounded-full shrink-0" style="background: radial-gradient(circle, ${n.core}, ${n.mid}, ${n.outer})"></span>
+              <span class="text-xs font-semibold text-white truncate">${n.name}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      renderCarPreviewCanvas();
+    }
+
+    window.openCarCustomizerModal = function openCarCustomizerModal() {
+      renderCarCustomizerUI();
+      document.getElementById('car-customizer-modal')?.classList.remove('hidden');
+    };
+
+    window.closeCarCustomizerModal = function closeCarCustomizerModal() {
+      document.getElementById('car-customizer-modal')?.classList.add('hidden');
+    };
+
+    window.setCursorCarModel = function setCursorCarModel(modelId) {
+      carCustomConfig.model = modelId;
+      saveCarCustomConfig();
+      renderCarCustomizerUI();
+      const m = CAR_MODELS.find(x => x.id === modelId);
+      if (m) showHudToast('Modèle équipé', m.name, 'orange');
+    };
+
+    window.setCursorCarLivery = function setCursorCarLivery(liveryId) {
+      carCustomConfig.livery = liveryId;
+      saveCarCustomConfig();
+      renderCarCustomizerUI();
+    };
+
+    window.setCursorCarNitro = function setCursorCarNitro(nitroId) {
+      carCustomConfig.nitro = nitroId;
+      saveCarCustomConfig();
+      renderCarCustomizerUI();
+    };
+
+    window.toggleCursorCarEnabled = function toggleCursorCarEnabled(enabled) {
+      carCustomConfig.enabled = enabled;
+      saveCarCustomConfig();
+      renderCarCustomizerUI();
+    };
+
+    function initFestivalParticles() {
+      const canvas = document.getElementById('festival-particles-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const colors = ['#ff5500', '#ff2a5f', '#00e5ff', '#ffb700'];
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+
+      const baseParticleCount = window.innerWidth < 640 ? 24 : 42;
+      for (let i = 0; i < baseParticleCount; i++) {
+        particleState.particles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          vx: (Math.random() - 0.5) * 0.65,
+          vy: -0.35 - Math.random() * 0.75,
+          size: 1.5 + Math.random() * 2.5,
+          color: colors[i % colors.length],
+          alpha: 0.35 + Math.random() * 0.5,
+          burst: false,
+          smoke: false
+        });
+      }
+
+      window.addEventListener('mousemove', (e) => {
+        particleState.mouseX = e.clientX;
+        particleState.mouseY = e.clientY;
+        if (!cursorCar.initialized) {
+          cursorCar.x = e.clientX;
+          cursorCar.y = e.clientY;
+          cursorCar.initialized = true;
+        }
+      }, { passive: true });
+
+      const handleTouchMove = (e) => {
+        if (!e.touches || !e.touches[0]) return;
+        const touch = e.touches[0];
+        particleState.mouseX = touch.clientX;
+        particleState.mouseY = touch.clientY;
+        if (!cursorCar.initialized) {
+          cursorCar.x = touch.clientX;
+          cursorCar.y = touch.clientY;
+          cursorCar.initialized = true;
+        }
+      };
+      window.addEventListener('touchstart', handleTouchMove, { passive: true });
+      window.addEventListener('touchmove', handleTouchMove, { passive: true });
+
+      function animateParticles() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        if (cursorCar.initialized) {
+          const dx = particleState.mouseX - cursorCar.x;
+          const dy = particleState.mouseY - cursorCar.y;
+          const dist = Math.hypot(dx, dy);
+
+          // Physique par inertie pour le drift
+          const accel = Math.min(2.4, dist * 0.028);
+          if (dist > 2) {
+            const targetHeading = Math.atan2(dy, dx);
+            const headingDiff = normalizeAngle(targetHeading - cursorCar.heading);
+            cursorCar.heading = normalizeAngle(cursorCar.heading + headingDiff * 0.22);
+            cursorCar.vx += Math.cos(cursorCar.heading) * accel;
+            cursorCar.vy += Math.sin(cursorCar.heading) * accel;
+          }
+
+          const cosH = Math.cos(cursorCar.heading);
+          const sinH = Math.sin(cursorCar.heading);
+          const forwardSpeed = cursorCar.vx * cosH + cursorCar.vy * sinH;
+          const lateralSpeed = -cursorCar.vx * sinH + cursorCar.vy * cosH;
+
+          const dampedForward = forwardSpeed * 0.88;
+          const dampedLateral = lateralSpeed * 0.84;
+
+          cursorCar.vx = cosH * dampedForward - sinH * dampedLateral;
+          cursorCar.vy = sinH * dampedForward + cosH * dampedLateral;
+          cursorCar.speed = Math.hypot(cursorCar.vx, cursorCar.vy);
+
+          const prevX = cursorCar.x;
+          const prevY = cursorCar.y;
+          cursorCar.x += cursorCar.vx;
+          cursorCar.y += cursorCar.vy;
+
+          if (cursorCar.speed > 0.8) {
+            cursorCar.velocityAngle = Math.atan2(cursorCar.vy, cursorCar.vx);
+            cursorCar.slipAngle = normalizeAngle(cursorCar.heading - cursorCar.velocityAngle);
+          } else {
+            cursorCar.slipAngle *= 0.8;
+          }
+
+          const absSlip = Math.abs(cursorCar.slipAngle);
+          cursorCar.isDrifting = absSlip > 0.24 && cursorCar.speed > 2.2;
+          cursorCar.driftIntensity = cursorCar.isDrifting ? Math.min(1, (absSlip - 0.24) / 0.85) : 0;
+
+          // Contre-braquage réaliste des roues avant
+          const targetSteer = cursorCar.isDrifting
+            ? Math.max(-0.68, Math.min(0.68, -cursorCar.slipAngle * 0.85))
+            : Math.max(-0.45, Math.min(0.45, lateralSpeed * 0.08));
+          cursorCar.steerAngle += (targetSteer - cursorCar.steerAngle) * 0.3;
+
+          if (cursorCar.isDrifting) {
+            const perpX = -sinH;
+            const perpY = cosH;
+
+            // Traces de pneus doubles sous les roues arrière
+            [-9.5, 9.5].forEach(sideOffset => {
+              const rearWheelX = cursorCar.x - cosH * 13.5 + perpX * sideOffset;
+              const rearWheelY = cursorCar.y - sinH * 13.5 + perpY * sideOffset;
+              const prevRearX = prevX - cosH * 13.5 + perpX * sideOffset;
+              const prevRearY = prevY - sinH * 13.5 + perpY * sideOffset;
+
+              particleState.skidMarks.push({
+                x1: prevRearX,
+                y1: prevRearY,
+                x2: rearWheelX,
+                y2: rearWheelY,
+                alpha: 0.45 + cursorCar.driftIntensity * 0.35,
+                hot: cursorCar.driftIntensity > 0.65
+              });
+            });
+
+            // Fumée blanche & reflets cyan sous les pneus arrière
+            const smokeCount = cursorCar.driftIntensity > 0.55 ? 3 : 2;
+            for (let s = 0; s < smokeCount; s++) {
+              const side = s % 2 === 0 ? -9.5 : 9.5;
+              const smokeX = cursorCar.x - cosH * 15 + perpX * side + (Math.random() - 0.5) * 5;
+              const smokeY = cursorCar.y - sinH * 15 + perpY * side + (Math.random() - 0.5) * 5;
+              particleState.particles.push({
+                x: smokeX,
+                y: smokeY,
+                vx: -cosH * (0.9 + Math.random() * 1.2) + perpX * (Math.random() - 0.5) * 1.8,
+                vy: -sinH * (0.9 + Math.random() * 1.2) + perpY * (Math.random() - 0.5) * 1.8,
+                size: 4.5 + Math.random() * 4.5 + cursorCar.driftIntensity * 3,
+                color: Math.random() > 0.2 ? 'rgba(241, 245, 249, 0.72)' : 'rgba(0, 229, 255, 0.65)',
+                alpha: 0.6 + cursorCar.driftIntensity * 0.25,
+                burst: true,
+                smoke: true
+              });
+            }
+
+            // Étincelles orange en angle de drift extrême
+            if (cursorCar.driftIntensity > 0.6 && Math.random() < 0.65) {
+              particleState.particles.push({
+                x: cursorCar.x - cosH * 18 + (Math.random() - 0.5) * 10,
+                y: cursorCar.y - sinH * 18 + (Math.random() - 0.5) * 10,
+                vx: -cursorCar.vx * 0.35 + (Math.random() - 0.5) * 3,
+                vy: -cursorCar.vy * 0.35 + (Math.random() - 0.5) * 3,
+                size: 1.8 + Math.random() * 1.6,
+                color: '#ffb700',
+                alpha: 0.95,
+                burst: true,
+                smoke: false
+              });
+            }
+          } else if (cursorCar.speed > 2.5 && Math.random() < 0.55) {
+            const rearX = cursorCar.x - cosH * 18 + (Math.random() - 0.5) * 6;
+            const rearY = cursorCar.y - sinH * 18 + (Math.random() - 0.5) * 6;
+            particleState.particles.push({
+              x: rearX,
+              y: rearY,
+              vx: -cosH * (1.2 + Math.random() * 1.5) + (Math.random() - 0.5),
+              vy: -sinH * (1.2 + Math.random() * 1.5) + (Math.random() - 0.5),
+              size: 1.8 + Math.random() * 2.2,
+              color: Math.random() > 0.4 ? '#ff5500' : '#00e5ff',
+              alpha: 0.85,
+              burst: true,
+              smoke: false
+            });
+          }
+        }
+
+        // Rendu des traces de gomme au sol
+        for (let i = particleState.skidMarks.length - 1; i >= 0; i--) {
+          const m = particleState.skidMarks[i];
+          m.alpha -= 0.0065;
+          if (m.alpha <= 0) {
+            particleState.skidMarks.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.strokeStyle = m.hot
+            ? `rgba(255, 85, 0, ${m.alpha * 0.55})`
+            : `rgba(15, 23, 42, ${m.alpha})`;
+          ctx.lineWidth = 3.4;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(m.x1, m.y1);
+          ctx.lineTo(m.x2, m.y2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Rendu des particules, fumée et étincelles
+        for (let i = particleState.particles.length - 1; i >= 0; i--) {
+          const p = particleState.particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+
+          if (p.smoke) {
+            p.size += 0.28;
+            p.alpha -= 0.022;
+            if (p.alpha <= 0) {
+              particleState.particles.splice(i, 1);
+              continue;
+            }
+          } else if (p.burst) {
+            p.vy += 0.04;
+            p.alpha -= 0.026;
+            if (p.alpha <= 0) {
+              particleState.particles.splice(i, 1);
+              continue;
+            }
+          } else {
+            if (p.y < -10) p.y = canvas.height + 10;
+            if (p.x < -10) p.x = canvas.width + 10;
+            if (p.x > canvas.width + 10) p.x = -10;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.fillStyle = p.color;
+          ctx.shadowBlur = p.smoke ? 6 : 10;
+          ctx.shadowColor = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        drawCursorCar(ctx, cursorCar);
+        requestAnimationFrame(animateParticles);
+      }
+      animateParticles();
+    }
+
+    function triggerNeonBurst(x, y, count = 26) {
+      const colors = ['#ff5500', '#ff2a5f', '#00e5ff', '#ffb700', '#10b981'];
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.3;
+        const speed = 2.5 + Math.random() * 5.5;
+        particleState.particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.5,
+          size: 2.5 + Math.random() * 3,
+          color: colors[i % colors.length],
+          alpha: 1,
+          burst: true,
+          smoke: false
+        });
+      }
+    }
+
+    function showHudToast(title, subtitle, accent = 'orange') {
+      const container = document.getElementById('hud-toast-container');
+      if (!container) return;
+
+      const styles = {
+        orange: 'border-mf-orange/60 from-orange-950/90 to-slate-950/95 text-mf-orange',
+        emerald: 'border-emerald-400/60 from-emerald-950/90 to-slate-950/95 text-emerald-400',
+        cyan: 'border-mf-cyan/60 from-cyan-950/90 to-slate-950/95 text-mf-cyan'
+      };
+      const icons = { orange: '⏳', emerald: '🏆', cyan: '⚡' };
+
+      const toast = document.createElement('div');
+      toast.className = `hud-toast-in pointer-events-auto rounded-2xl p-3 sm:p-3.5 bg-gradient-to-r ${styles[accent] || styles.orange} border backdrop-blur-xl shadow-2xl flex items-start gap-2.5 sm:gap-3`;
+      toast.innerHTML = `
+        <span class="text-base sm:text-lg leading-none mt-0.5">${icons[accent] || '🏁'}</span>
+        <div class="flex-1 min-w-0">
+          <div class="font-display font-bold text-[11px] sm:text-xs uppercase tracking-wider">${title}</div>
+          <div class="text-xs text-slate-200 mt-0.5 truncate">${subtitle}</div>
+        </div>
+      `;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.classList.remove('hud-toast-in');
+        toast.classList.add('hud-toast-out');
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    // Effet 3D Tilt + Reflet lumineux au curseur sur desktop uniquement
+    const isTouchDevice = () => window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+
+    document.addEventListener('mousemove', (e) => {
+      if (isTouchDevice()) return;
+      const card = e.target.closest('.hud-card');
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      card.style.setProperty('--mouse-x', `${x}px`);
+      card.style.setProperty('--mouse-y', `${y}px`);
+
+      const centerX = rect.width / 2;
+      const centerY = rect.height / 2;
+      const rotateX = ((y - centerY) / centerY) * -3.5;
+      const rotateY = ((x - centerX) / centerX) * 3.5;
+      card.style.transform = `perspective(900px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-5px)`;
+    });
+
+    document.addEventListener('mouseout', (e) => {
+      const card = e.target.closest('.hud-card');
+      if (card && !card.contains(e.relatedTarget)) {
+        card.style.transform = '';
+      }
+    });
+
+    // Barre de progression de scroll en haut de l'écran
+    window.addEventListener('scroll', () => {
+      const scrollBar = document.getElementById('scroll-progress-bar');
+      if (!scrollBar) return;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.round((window.scrollY / docHeight) * 100)) : 0;
+      scrollBar.style.width = `${pct}%`;
+    }, { passive: true });
+
+    // =========================================================================
+    // 1. RÉSOLVEUR D'IMAGES MULTI-ÉTAPES GARANTI À 100% (WIKIPEDIA + STUDIO SVG)
+    // =========================================================================
+    const resolvedPhotoCache = {};
+
+    async function fetchWithTimeout(url, timeoutMs = 4500) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const response = await fetch(url, { signal: controller.signal });
+        return response;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function makeStudioRenderSVG(label, accent = '#ff5500', type = 'supercar') {
+      const safeLabel = String(label || 'The Crew Motorfest')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      let silhouette = '';
+      if (type === 'hoonicorn') {
+        silhouette = `
+          <g transform="translate(150, 145)">
+            <path d="M45 110 L65 65 L155 58 L215 28 L355 28 L420 62 L475 72 L485 110 Z" fill="#141824" stroke="${accent}" stroke-width="3"/>
+            <path d="M170 58 L220 34 L345 34 L395 58 Z" fill="#090d16" stroke="#38bdf8" stroke-width="1.5"/>
+            <rect x="235" y="42" width="38" height="16" rx="3" fill="#94a3b8"/>
+            <rect x="282" y="42" width="38" height="16" rx="3" fill="#94a3b8"/>
+            <path d="M22 52 L55 52 L50 72 L25 72 Z" fill="#141824" stroke="${accent}" stroke-width="2"/>
+            <circle cx="125" cy="112" r="34" fill="#090d16" stroke="#d97706" stroke-width="5"/>
+            <circle cx="125" cy="112" r="16" fill="#b45309"/>
+            <circle cx="395" cy="112" r="34" fill="#090d16" stroke="#d97706" stroke-width="5"/>
+            <circle cx="395" cy="112" r="16" fill="#b45309"/>
+          </g>`;
+      } else if (type === 'f1') {
+        silhouette = `
+          <g transform="translate(140, 155)">
+            <path d="M35 95 L95 75 L210 68 L265 42 L335 45 L385 72 L495 82 L505 98 L35 98 Z" fill="#141824" stroke="${accent}" stroke-width="3"/>
+            <rect x="25" y="55" width="22" height="42" rx="3" fill="#1e293b" stroke="${accent}" stroke-width="2"/>
+            <circle cx="125" cy="96" r="32" fill="#090d16" stroke="#ef4444" stroke-width="5"/>
+            <circle cx="405" cy="96" r="32" fill="#090d16" stroke="#ef4444" stroke-width="5"/>
+          </g>`;
+      } else if (type === 'monster') {
+        silhouette = `
+          <g transform="translate(160, 115)">
+            <path d="M60 95 L80 45 L180 45 L215 15 L340 15 L365 50 L435 55 L445 95 Z" fill="#141824" stroke="${accent}" stroke-width="3"/>
+            <circle cx="135" cy="128" r="52" fill="#090d16" stroke="${accent}" stroke-width="7"/>
+            <circle cx="135" cy="128" r="22" fill="#1e293b"/>
+            <circle cx="365" cy="128" r="52" fill="#090d16" stroke="${accent}" stroke-width="7"/>
+            <circle cx="365" cy="128" r="22" fill="#1e293b"/>
+          </g>`;
+      } else if (type === 'plane') {
+        silhouette = `
+          <g transform="translate(150, 130)">
+            <path d="M40 90 L180 80 L250 30 L285 30 L255 80 L430 72 L465 45 L485 45 L465 88 L485 102 L40 98 Z" fill="#141824" stroke="${accent}" stroke-width="3"/>
+            <line x1="492" y1="55" x2="492" y2="125" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+          </g>`;
+      } else if (type === 'boat') {
+        silhouette = `
+          <g transform="translate(145, 165)">
+            <path d="M30 75 L150 45 L320 48 L495 72 L445 95 L55 95 Z" fill="#141824" stroke="${accent}" stroke-width="3"/>
+            <path d="M185 47 L235 28 L315 32 L345 48 Z" fill="#090d16" stroke="#38bdf8" stroke-width="2"/>
+          </g>`;
+      } else {
+        silhouette = `
+          <g transform="translate(150, 145)">
+            <path d="M40 108 L65 72 L165 62 L230 32 L345 32 L415 64 L475 76 L485 108 Z" fill="#141824" stroke="${accent}" stroke-width="3"/>
+            <path d="M180 62 L235 38 L335 38 L388 62 Z" fill="#090d16" stroke="#38bdf8" stroke-width="1.5"/>
+            <circle cx="130" cy="110" r="33" fill="#090d16" stroke="${accent}" stroke-width="5"/>
+            <circle cx="130" cy="110" r="15" fill="#1e293b"/>
+            <circle cx="395" cy="110" r="33" fill="#090d16" stroke="${accent}" stroke-width="5"/>
+            <circle cx="395" cy="110" r="15" fill="#1e293b"/>
+          </g>`;
+      }
+
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+        <defs>
+          <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#090d1a"/>
+            <stop offset="55%" stop-color="#11192e"/>
+            <stop offset="100%" stop-color="#070a14"/>
+          </linearGradient>
+          <radialGradient id="spotGlow" cx="50%" cy="48%" r="48%">
+            <stop offset="0%" stop-color="${accent}" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="${accent}" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="800" height="450" fill="url(#bgGrad)"/>
+        <ellipse cx="400" cy="240" rx="340" ry="135" fill="url(#spotGlow)"/>
+        <line x1="80" y1="292" x2="720" y2="292" stroke="${accent}" stroke-opacity="0.35" stroke-width="2"/>
+        ${silhouette}
+        <text x="400" y="348" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-weight="700" font-size="22" letter-spacing="0.5">${safeLabel}</text>
+        <text x="400" y="378" dominant-baseline="middle" text-anchor="middle" fill="${accent}" font-family="sans-serif" font-weight="700" font-size="11" letter-spacing="3">THE CREW MOTORFEST • STUDIO GARAGE</text>
+      </svg>`;
+
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    const STARTER_VEHICLES = [
+      {
+        label: 'Honda S2000 Motorfest Edition',
+        accent: '#ff5500',
+        type: 'roadster',
+        queries: ['Honda S2000', 'Honda S2000 AP2']
+      },
+      {
+        label: 'Ford Mustang GT Convertible',
+        accent: '#f59e0b',
+        type: 'muscle',
+        queries: ['Ford Mustang (seventh generation)', 'Ford Mustang (sixth generation)', 'Ford Mustang']
+      },
+      {
+        label: 'BMW Z4 M40i Motorfest Edition',
+        accent: '#00e5ff',
+        type: 'roadster',
+        queries: ['BMW Z4 (G29)', 'BMW Z4']
+      }
+    ];
+
+    async function queryWikimediaCommons(searchTerm) {
+      if (searchTerm.startsWith('File:')) {
+        const fileUrl = `https://commons.wikimedia.org/w/api.php?action=query&titles=${encodeURIComponent(searchTerm)}&prop=imageinfo&iiprop=url&iiurlwidth=900&format=json&origin=*`;
+        const res = await fetchWithTimeout(fileUrl);
+        const data = await res.json();
+        const pages = Object.values(data?.query?.pages || {});
+        for (const p of pages) {
+          const info = p?.imageinfo?.[0];
+          const url = info?.thumburl || info?.url;
+          if (url) return url;
+        }
+        return null;
+      }
+
+      const commonsUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(searchTerm)}&gsrnamespace=6&gsrlimit=6&prop=imageinfo&iiprop=url&iiurlwidth=900&format=json&origin=*`;
+      const res = await fetchWithTimeout(commonsUrl);
+      const data = await res.json();
+      const pages = Object.values(data?.query?.pages || {});
+      for (const p of pages) {
+        const info = p?.imageinfo?.[0];
+        const url = info?.thumburl || info?.url;
+        if (url && /\.(jpg|jpeg|png|webp)$/i.test(url)) {
+          return url;
+        }
+      }
+      return null;
+    }
+
+    async function queryWikipediaThumbnail(queryTerm, lang = 'en') {
+      const directUrl = `https://${lang}.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(queryTerm)}&prop=pageimages&redirects=1&format=json&pithumbsize=900&origin=*`;
+      const resDirect = await fetchWithTimeout(directUrl);
+      const dataDirect = await resDirect.json();
+      const pagesDirect = Object.values(dataDirect?.query?.pages || {});
+      for (const p of pagesDirect) {
+        if (p && p.thumbnail && p.thumbnail.source) {
+          return p.thumbnail.source;
+        }
+      }
+
+      const searchUrl = `https://${lang}.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(queryTerm)}&gsrlimit=3&prop=pageimages&format=json&pithumbsize=900&origin=*`;
+      const resSearch = await fetchWithTimeout(searchUrl);
+      const dataSearch = await resSearch.json();
+      const pagesSearch = Object.values(dataSearch?.query?.pages || {});
+      for (const p of pagesSearch) {
+        if (p && p.thumbnail && p.thumbnail.source) {
+          return p.thumbnail.source;
+        }
+      }
+
+      return null;
+    }
+
+    async function resolveCarPhoto(config) {
+      const cacheKey = config.label;
+      if (resolvedPhotoCache[cacheKey]) return resolvedPhotoCache[cacheKey];
+
+      if (config.directUrl) {
+        resolvedPhotoCache[cacheKey] = config.directUrl;
+        return config.directUrl;
+      }
+
+      if (config.commonsQueries && config.commonsQueries.length > 0) {
+        for (const cq of config.commonsQueries) {
+          try {
+            const commonsUrl = await queryWikimediaCommons(cq);
+            if (commonsUrl) {
+              resolvedPhotoCache[cacheKey] = commonsUrl;
+              return commonsUrl;
+            }
+          } catch (e) {
+            // Ignorer et passer au suivant
+          }
+        }
+        if (config.strictCommonsOnly) {
+          const studioFallback = makeStudioRenderSVG(config.label, config.accent || '#ec4899', config.type || 'hoonicorn');
+          resolvedPhotoCache[cacheKey] = studioFallback;
+          return studioFallback;
+        }
+      }
+
+      const queries = config.queries || [config.label];
+      for (const q of queries) {
+        try {
+          const thumbEn = await queryWikipediaThumbnail(q, 'en');
+          if (thumbEn) {
+            resolvedPhotoCache[cacheKey] = thumbEn;
+            return thumbEn;
+          }
+          const thumbFr = await queryWikipediaThumbnail(q, 'fr');
+          if (thumbFr) {
+            resolvedPhotoCache[cacheKey] = thumbFr;
+            return thumbFr;
+          }
+        } catch (e) {
+          // Passer à la requête suivante
+        }
+      }
+
+      const studioFallback = makeStudioRenderSVG(config.label, config.accent || '#ff5500', config.type || 'supercar');
+      resolvedPhotoCache[cacheKey] = studioFallback;
+      return studioFallback;
+    }
+
+    function applyCarImage(imgEl, config) {
+      if (!imgEl) return;
+      const fallbackSvg = makeStudioRenderSVG(config.label, config.accent || '#ff5500', config.type || 'supercar');
+
+      const reveal = () => {
+        imgEl.classList.remove('opacity-0');
+        if (imgEl.parentElement) {
+          imgEl.parentElement.classList.remove('skeleton-shimmer');
+        }
+      };
+
+      imgEl.onload = reveal;
+      imgEl.onerror = () => {
+        imgEl.onerror = null;
+        imgEl.src = fallbackSvg;
+        reveal();
+      };
+
+      resolveCarPhoto(config).then(url => {
+        if (document.body.contains(imgEl)) {
+          imgEl.src = url;
+        }
+      });
+    }
+
+    function loadStarterPhotos() {
+      STARTER_VEHICLES.forEach((carConfig, idx) => {
+        const imgEl = document.getElementById(`starter-img-${idx}`);
+        applyCarImage(imgEl, carConfig);
+      });
+    }
+
+    // =========================================================================
+    // 2. DONNÉES : TOUTES LES 33 PLAYLISTS
+    // =========================================================================
+    const playlistsData = [
+      // A. Gratuites (9)
+      { id: 'free-1', group: 'free', title: 'Hawaii Scenic Tour', tag: 'Gratuite', desc: "Tourisme à travers l'archipel.", reward: 'Ford Bronco Special Edition' },
+      { id: 'free-2', group: 'free', title: 'Made in Japan', tag: 'Gratuite', desc: 'Culture JDM, néons, drift et touge.', reward: 'Toyota Supra Ryūjin Edition (indispensable pour débloquer Made in Japan Vol. 2)', highlight: true },
+      { id: 'free-3', group: 'free', title: 'American Muscle', tag: 'Gratuite', desc: "L'histoire des muscle cars américaines.", reward: 'Shelby Cobra 427' },
+      { id: 'free-4', group: 'free', title: '911 Legacy', tag: 'Gratuite', desc: "L'évolution de la Porsche 911.", reward: 'Porsche 911 Carrera 4S' },
+      { id: 'free-5', group: 'free', title: 'Rule the Streets', tag: 'Gratuite', desc: 'Courses urbaines et culture tuning Donut Media.', reward: 'Chevrolet Corvette C8 Stingray Donut Media Edition' },
+      { id: 'free-6', group: 'free', title: 'Maui Expeditions', tag: 'Gratuite - Île de Maui', desc: 'Exploration et rallye-raid sur Maui.', reward: '75 000 Bucks' },
+      { id: 'free-7', group: 'free', title: 'Luxury Chronicles: Europe', tag: 'Gratuite', desc: 'Prestige automobile européen.', reward: '1 000 000 Bucks (très rentable à faire tôt !)', highlight: true },
+      { id: 'free-8', group: 'free', title: 'The Motorfest Late Show', tag: 'Gratuite', desc: 'Épreuves décalées façon show TV.', reward: 'Suzuki Jimny Winch Edition' },
+      { id: 'free-9', group: 'free', title: "Kaua'i Expeditions", tag: "Gratuite - Île de Kaua'i", desc: "Épreuves tout-terrain dans la jungle et les marécages de Kaua'i.", reward: 'Exploration & Récompenses de Playlist' },
+
+      // B. Débloquées via une voiture (21)
+      { id: 'car-1', group: 'car', title: 'Made in Japan Vol. 2', req: 'Toyota Supra Ryūjin Edition, gagnée dans le Vol. 1', reward: 'Honda NSX Liberty Walk Edition' },
+      { id: 'car-2', group: 'car', title: 'Off-Roading Addict', req: 'KTM 525 XC Race Spec', reward: 'IVT Falcon S-1000 Adventure Edition' },
+      { id: 'car-3', group: 'car', title: 'Off-Roading Addict Vol. 2', req: 'IVT Falcon S-1000, gagnée dans le Vol. 1', reward: 'Jeep Wrangler 392 Adventure Edition' },
+      { id: 'car-4', group: 'car', title: 'Drift Experience Vol. 1', req: 'Nissan 370Z Nismo Drift Edition', reward: 'Toyota GR Supra Drift Edition' },
+      { id: 'car-5', group: 'car', title: 'Drift Experience Vol. 2', req: 'Toyota GR Supra Drift Edition, gagnée dans le Vol. 1', reward: 'Véhicule Drift exclusif' },
+      { id: 'car-6', group: 'car', title: 'Motorsports', req: 'IVT AGP R-07', reward: 'Formule 1 Red Bull RB18', highlight: true },
+      { id: 'car-7', group: 'car', title: 'Electric Odyssey', req: 'Porsche Taycan Turbo S', reward: 'Lotus Evija Pure Edition' },
+      { id: 'car-8', group: 'car', title: 'Dream Cars', req: 'Lamborghini Egoista', reward: 'Mercedes-Benz Vision EQ Silver Arrow' },
+      { id: 'car-9', group: 'car', title: 'Automobili Lamborghini', req: 'Lamborghini Miura SV', reward: 'Lamborghini Diablo GT Pura Potenza Edition' },
+      { id: 'car-10', group: 'car', title: 'Liberty Walk', req: 'BMW M4 Competition Coupé', reward: 'BMW M4 Competition Liberty Walk Edition' },
+      { id: 'car-11', group: 'car', title: 'Bike Lovers', req: 'KTM RC16 Red Bull Team', reward: 'Honda CB1000R Neo-Sports Café' },
+      { id: 'car-12', group: 'car', title: 'Vintage Garage', req: 'Courses rétro sans mini-carte ni ATH', reward: 'Voiture classique de collection' },
+      { id: 'car-13', group: 'car', title: "Ocean 'n Sky", req: 'Avions et bateaux', reward: 'Véhicule exclusif' },
+      { id: 'car-14', group: 'car', title: 'Gymkhana Grid Masters', req: 'Hoonigan Ford Hoonicorn Mustang', reward: 'Hoonigan Mitsubishi Lancer Evolution IX' },
+      { id: 'car-15', group: 'car', title: 'Hollywood Action!', req: 'Cascades de cinéma', reward: 'Aston Martin DB5 (1963)' },
+      { id: 'car-16', group: 'car', title: 'Donk vs Lowrider', req: 'Buick GNX + Chevrolet Caprice', reward: 'Caprice Donk Edition / GNX Lowrider Edition' },
+      { id: 'car-17', group: 'car', title: 'Ferrari Supercars', req: 'Ferrari F50', reward: 'Ferrari GTO' },
+      { id: 'car-18', group: 'car', title: 'BMW', req: 'BMW M Hybrid V8 #15', reward: 'BMW 3.0 CSL' },
+      { id: 'car-19', group: 'car', title: 'Red Bull Wild Ride', req: 'Audi RS Q e-tron', reward: 'KTM 450 EXC Robbie Maddison Edition' },
+      { id: 'car-20', group: 'car', title: 'Red Bull Speed Clash', req: 'Ford Puma Hybrid Rally1', reward: 'Ferrari 488 GT3 AF Corse' },
+      { id: 'car-21', group: 'car', title: 'NASCAR Motorfest Tour', req: 'NASCAR Next Gen Ford Mustang Dark Horse', reward: 'Proto Henson Custom' },
+
+      // C. Exclusives aux Pass Annuels (DLC) (3)
+      { id: 'dlc-1', group: 'dlc', title: 'Chase Squad', tag: 'Year 2 Pass', desc: 'Poursuites policières.', reward: 'Audi RS 6 Avant & IVT Aezus Chase Squad Editions' },
+      { id: 'dlc-2', group: 'dlc', title: 'RC Frenzy', tag: 'Year 3 Pass', desc: 'Courses de voitures télécommandées.', reward: 'PHAZR RC Trickshot & Rust Bucket' },
+      { id: 'dlc-3', group: 'dlc', title: "Tomb Raider: Secrets of Ni'ihau", tag: 'Year 4 Pass', desc: 'Expédition aventure.', reward: 'Mercedes-Benz G 63 AMG 6x6 & Proto Makani S1' }
+    ];
+
+    // =========================================================================
+    // 3. DONNÉES : LA MÉTA PAR CATÉGORIE (11 CATÉGORIES & 30+ VÉHICULES)
+    // =========================================================================
+    const metaCategories = [
+      {
+        category: 'Street Tier 1',
+        badge: 'Catégorie Méta',
+        accent: '#06b6d4',
+        type: 'supercar',
+        color: 'from-cyan-500 to-blue-600',
+        heroConfig: { label: 'Porsche 911 Carrera RS 2.7', accent: '#06b6d4', type: 'supercar', queries: ['Porsche 911 Carrera RS', 'Porsche 911 classic', 'Porsche 911'] },
+        cars: [
+          { name: 'Porsche 911 Carrera RS 2.7', queries: ['Porsche 911 Carrera RS', 'Porsche 911 classic', 'Porsche 911'], accent: '#06b6d4', type: 'supercar' },
+          { name: 'Mercedes-Benz 300 SLR Uhlenhaut', queries: ['Mercedes-Benz 300 SLR', '300 SLR Uhlenhaut Coupé'], accent: '#06b6d4', type: 'supercar' },
+          { name: 'Ford Focus RS (2016) / Audi RS2', queries: ['Ford Focus RS', 'Audi RS 2 Avant'], accent: '#06b6d4', type: 'rally' }
+        ],
+        why: 'La Porsche 911 RS 2.7 et la Mercedes 300 SLR dominent la catégorie par leur vitesse de pointe et leur tenue de route.'
+      },
+      {
+        category: 'Street Tier 2',
+        badge: 'Catégorie Méta',
+        accent: '#ff5500',
+        type: 'supercar',
+        color: 'from-orange-500 to-rose-600',
+        heroConfig: { label: 'Ferrari F40', accent: '#ff5500', type: 'supercar', queries: ['Ferrari F40'] },
+        cars: [
+          { name: 'Ferrari F40', queries: ['Ferrari F40'], accent: '#ff5500', type: 'supercar' },
+          { name: 'Ferrari F12berlinetta', queries: ['Ferrari F12berlinetta'], accent: '#ff5500', type: 'supercar' },
+          { name: 'Lamborghini Huracán LP 610-4', queries: ['Lamborghini Huracán', 'Lamborghini Huracan'], accent: '#ff5500', type: 'supercar' }
+        ],
+        why: 'La Ferrari F40 est la reine incontestée des virages en ST2. La F12 est idéale pour les tracés rapides.'
+      },
+      {
+        category: 'Hypercar',
+        badge: 'Catégorie Méta',
+        accent: '#f59e0b',
+        type: 'supercar',
+        color: 'from-amber-400 to-orange-600',
+        heroConfig: { label: 'Koenigsegg Agera R', accent: '#f59e0b', type: 'supercar', queries: ['Koenigsegg Agera R', 'Koenigsegg Agera'] },
+        cars: [
+          { name: 'Koenigsegg Agera R', queries: ['Koenigsegg Agera R', 'Koenigsegg Agera'], accent: '#f59e0b', type: 'supercar' },
+          { name: 'Gordon Murray T.50', queries: ['Gordon Murray Automotive T.50', 'Gordon Murray T.50'], accent: '#f59e0b', type: 'supercar' },
+          { name: 'Bugatti Centodieci / Jesko', queries: ['Bugatti Centodieci', 'Koenigsegg Jesko'], accent: '#f59e0b', type: 'supercar' }
+        ],
+        why: "L'Agera R et la Centodieci sont ultra-polyvalentes. La T.50 est imbattable sur les circuits sinueux."
+      },
+      {
+        category: 'Racing',
+        badge: 'Catégorie Méta',
+        accent: '#ef4444',
+        type: 'supercar',
+        color: 'from-red-500 to-rose-700',
+        heroConfig: { label: 'Bugatti Bolide', accent: '#ef4444', type: 'supercar', queries: ['Bugatti Bolide'] },
+        cars: [
+          { name: 'Gordon Murray T.50s', queries: ['Gordon Murray Automotive T.50', 'Gordon Murray T.50s'], accent: '#ef4444', type: 'supercar' },
+          { name: 'Ferrari FXX K / 458 Italia GT2', queries: ['Ferrari FXX-K', 'Ferrari 458 Italia GT2'], accent: '#ef4444', type: 'supercar' },
+          { name: 'Bugatti Bolide / Saleen S7R', queries: ['Bugatti Bolide', 'Saleen S7R'], accent: '#ef4444', type: 'supercar' }
+        ],
+        why: 'La T.50s offre une adhérence hallucinante en courbe. La Bolide et la Saleen S7R écrasent la concurrence en vitesse pure.'
+      },
+      {
+        category: 'Alpha GP (F1)',
+        badge: 'Catégorie Méta',
+        accent: '#a855f7',
+        type: 'f1',
+        color: 'from-purple-500 to-indigo-600',
+        heroConfig: { label: 'Red Bull RB18', accent: '#a855f7', type: 'f1', queries: ['Red Bull Racing RB18', 'Red Bull RB18'] },
+        cars: [
+          { name: 'Red Bull RB18 (gratuite via playlist)', queries: ['Red Bull Racing RB18', 'Red Bull RB18'], accent: '#a855f7', type: 'f1' },
+          { name: 'IVT AGP R-07', queries: ['Formula One car', 'Formula One'], accent: '#a855f7', type: 'f1' },
+          { name: 'Red Bull RB14 Disruption', queries: ['Red Bull Racing RB14', 'Red Bull RB14'], accent: '#a855f7', type: 'f1' }
+        ],
+        why: "Ne dépense pas trop ici : gagne la RB18 dans la playlist Motorsports, c'est l'une des meilleures du jeu."
+      },
+      {
+        category: 'Rally',
+        badge: 'Catégorie Méta',
+        accent: '#10b981',
+        type: 'rally',
+        color: 'from-emerald-500 to-teal-600',
+        heroConfig: { label: 'Citroën C3 Racing', accent: '#10b981', type: 'rally', queries: ['Citroën C3 WRC', 'Citroen C3 WRC'] },
+        cars: [
+          { name: 'Citroën C3 Racing', queries: ['Citroën C3 WRC', 'Citroen C3 WRC'], accent: '#10b981', type: 'rally' },
+          { name: 'Lancia Delta S4', queries: ['Lancia Delta S4'], accent: '#10b981', type: 'rally' },
+          { name: 'Porsche 911 GT3 RS RD Limited', queries: ['Porsche 911 GT3', 'Porsche 991 GT3 RS'], accent: '#10b981', type: 'rally' }
+        ],
+        why: 'La Citroën C3 Racing est la valeur sûre sur terre comme sur asphalte.'
+      },
+      {
+        category: 'Rally Raid',
+        badge: 'Catégorie Méta',
+        accent: '#eab308',
+        type: 'rally',
+        color: 'from-yellow-500 to-amber-700',
+        heroConfig: { label: 'Porsche 959 Raid', accent: '#eab308', type: 'rally', queries: ['Porsche 959', 'Porsche 959 Paris Dakar'] },
+        cars: [
+          { name: 'Porsche 959 Raid', queries: ['Porsche 959', 'Porsche 959 Paris Dakar'], accent: '#eab308', type: 'rally' },
+          { name: 'BMW Z4 sDrive35is Raid', queries: ['BMW Z4 (E89)', 'BMW Z4'], accent: '#eab308', type: 'rally' },
+          { name: 'Toyota Tacoma', queries: ['Toyota Tacoma'], accent: '#eab308', type: 'rally' }
+        ],
+        why: 'La Porsche 959 Raid survole les dunes et les sauts avec une stabilité parfaite.'
+      },
+      {
+        category: 'Drift',
+        badge: 'Catégorie Méta',
+        accent: '#ec4899',
+        type: 'hoonicorn',
+        color: 'from-pink-500 to-purple-600',
+        heroConfig: {
+          label: 'Hoonigan Ford Hoonicorn RTR (1965)',
+          accent: '#ec4899',
+          type: 'hoonicorn',
+          directUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/The_Hoonigan_(19382791173).jpg?width=900',
+          commonsQueries: ['File:The_Hoonigan_(19382791173).jpg', 'Hoonicorn', 'Ken Block Mustang', 'Hoonigan Mustang'],
+          strictCommonsOnly: true
+        },
+        cars: [
+          {
+            name: 'Hoonigan Ford Hoonicorn',
+            directUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/The_Hoonigan_(19382791173).jpg?width=900',
+            commonsQueries: ['File:The_Hoonigan_(19382791173).jpg', 'Hoonicorn', 'Ken Block Mustang', 'Hoonigan Mustang'],
+            strictCommonsOnly: true,
+            accent: '#ec4899',
+            type: 'hoonicorn'
+          },
+          { name: 'Koenigsegg Agera R Drift', queries: ['Koenigsegg Agera'], accent: '#ec4899', type: 'supercar' },
+          { name: 'Toyota GR Supra Drift (gratuite)', queries: ['Toyota GR Supra', 'Toyota Supra'], accent: '#ec4899', type: 'supercar' }
+        ],
+        why: 'La Supra Drift (gagnée dans Drift Experience Vol. 1) suffit largement pour commencer, puis vise la Hoonicorn.'
+      },
+      {
+        category: 'Dragster',
+        badge: 'Catégorie Méta',
+        accent: '#ea580c',
+        type: 'supercar',
+        color: 'from-orange-600 to-red-700',
+        heroConfig: { label: 'Proto HuP ONE Burning Wheels', accent: '#ea580c', type: 'supercar', queries: ['Top Fuel', 'Dragster', 'Hot rod'] },
+        cars: [
+          { name: 'Proto HuP ONE Burning Wheels', queries: ['Top Fuel', 'Dragster', 'Hot rod'], accent: '#ea580c', type: 'supercar' },
+          { name: 'Chevrolet Corvette Stingray (C8)', queries: ['Chevrolet Corvette (C8)'], accent: '#ea580c', type: 'supercar' }
+        ],
+        why: 'Le Proto HuP ONE est le véhicule le plus rapide du jeu en ligne droite (500 km/h).'
+      },
+      {
+        category: 'Monster Truck',
+        badge: 'Catégorie Méta',
+        accent: '#84cc16',
+        type: 'monster',
+        color: 'from-lime-500 to-emerald-700',
+        heroConfig: { label: 'Monster Truck Arena', accent: '#84cc16', type: 'monster', queries: ['Monster truck', 'Bigfoot (truck)'] },
+        cars: [
+          { name: 'Chevrolet Silverado 1500', queries: ['Chevrolet Silverado', 'Monster truck'], accent: '#84cc16', type: 'monster' },
+          { name: 'Proto HuP ONE Monster', queries: ['Monster truck', 'Grave Digger'], accent: '#84cc16', type: 'monster' }
+        ],
+        why: 'Les deux meilleurs choix pour les arènes et les courses Monster.'
+      },
+      {
+        category: 'Avion / Bateau',
+        badge: 'Catégorie Méta',
+        accent: '#0ea5e9',
+        type: 'plane',
+        color: 'from-sky-400 to-blue-700',
+        heroConfig: { label: 'North American P-51 Mustang', accent: '#0ea5e9', type: 'plane', queries: ['North American P-51 Mustang'] },
+        cars: [
+          { name: 'North American P-51 Mustang (Avion)', queries: ['North American P-51 Mustang'], accent: '#0ea5e9', type: 'plane' },
+          { name: 'Vector V40R (Powerboat)', queries: ['Offshore powerboat racing', 'Powerboat', 'Speedboat'], accent: '#0ea5e9', type: 'boat' }
+        ],
+        why: 'Indispensables pour réussir facilement les défis de vitesse et de slalom.'
+      }
+    ];
+
+    // =========================================================================
+    // 4. ÉTAT & NAVIGATION ENTRE ONGLETS
+    // =========================================================================
+    let completedPlaylists = [];
+    let inProgressPlaylists = [];
+    try {
+      completedPlaylists = JSON.parse(localStorage.getItem('mf_completed_playlists') || '[]');
+      if (!Array.isArray(completedPlaylists)) completedPlaylists = [];
+      inProgressPlaylists = JSON.parse(localStorage.getItem('mf_inprogress_playlists') || '[]');
+      if (!Array.isArray(inProgressPlaylists)) inProgressPlaylists = [];
+    } catch (e) {
+      completedPlaylists = [];
+      inProgressPlaylists = [];
+    }
+
+    let currentFilter = 'all';
+    let selectedMetaIndex = 0;
+
+    // Exposer les accesseurs pour le module Crew en temps réel
+    window.getCompletedPlaylists = () => completedPlaylists;
+    window.getInProgressPlaylists = () => inProgressPlaylists;
+    window.getTotalPlaylistsCount = () => playlistsData.length;
+    window.getPlaylistTitleById = (id) => playlistsData.find(p => p.id === id)?.title || '';
+    window.showHudToast = showHudToast;
+    window.renderPlaylists = renderPlaylists;
+
+    // =========================================================================
+    // 5. INTERACTION SECTION 1 (VOITURES DE DÉMARRAGE)
+    // =========================================================================
+    const starterVerdicts = [
+      '<strong>Honda S2000 Motorfest Edition (2009) :</strong> Le meilleur choix pour débuter. Elle offre une excellente maniabilité et une bonne tenue de route dans les virages serrés.',
+      '<strong>Ford Mustang GT Convertible Motorfest Edition (2024) :</strong> Plus puissante en ligne droite, mais plus lourde et plus joueuse de l\'arrière.',
+      '<strong>BMW Z4 M40i Motorfest Edition (2019) :</strong> Un bon équilibre général, mais légèrement en dessous de la S2000 sur les tracés techniques.'
+    ];
+
+    window.selectStarter = function selectStarter(idx) {
+      const names = ['Honda S2000 (2009)', 'Ford Mustang GT (2024)', 'BMW Z4 M40i (2019)'];
+      [0, 1, 2].forEach(i => {
+        const card = document.getElementById(`starter-card-${i}`);
+        if (i === idx) {
+          card.classList.add('ring-2', 'ring-mf-orange', 'shadow-xl', 'shadow-mf-orange/15');
+        } else {
+          card.classList.remove('ring-2', 'ring-mf-orange', 'shadow-xl', 'shadow-mf-orange/15');
+        }
+      });
+      const verdictBox = document.getElementById('starter-verdict');
+      verdictBox.classList.remove('animate-section');
+      void verdictBox.offsetWidth;
+      verdictBox.classList.add('animate-section');
+      document.getElementById('starter-verdict-text').innerHTML = starterVerdicts[idx];
+      if (window.setStarterForCrewSync) window.setStarterForCrewSync(idx);
+      showHudToast('Véhicule inspecté', names[idx], 'cyan');
+    };
+
+    // =========================================================================
+    // 6. RENDU & PROGRESSION SECTION 2 (PLAYLISTS)
+    // =========================================================================
+    function updateProgressUI() {
+      const count = completedPlaylists.length;
+      const inProgCount = inProgressPlaylists.length;
+      const total = playlistsData.length;
+      const pct = Math.round((count / total) * 100);
+      document.getElementById('desktop-progress-text').textContent = `${count} / ${total} Playlists`;
+      document.getElementById('desktop-progress-pct').textContent = `${pct}%`;
+      document.getElementById('desktop-progress-bar').style.width = `${pct}%`;
+      document.getElementById('mobile-progress-text').textContent = `${count}/${total}`;
+      const mobileBar = document.getElementById('mobile-progress-bar');
+      if (mobileBar) mobileBar.style.width = `${pct}%`;
+      const inProgBadge = document.getElementById('filter-inprogress-count');
+      if (inProgBadge) inProgBadge.textContent = inProgCount;
+    }
+
+    function savePlaylistStates() {
+      try {
+        localStorage.setItem('mf_completed_playlists', JSON.stringify(completedPlaylists));
+        localStorage.setItem('mf_inprogress_playlists', JSON.stringify(inProgressPlaylists));
+      } catch (e) {
+        // Ignorer si le stockage local est indisponible
+      }
+      if (window.syncMyProgressToCrew) window.syncMyProgressToCrew();
+    }
+
+    window.toggleInProgress = function toggleInProgress(id, event) {
+      if (event) event.stopPropagation();
+      const playlist = playlistsData.find(p => p.id === id);
+      if (inProgressPlaylists.includes(id)) {
+        inProgressPlaylists = inProgressPlaylists.filter(item => item !== id);
+        if (playlist) showHudToast('Statut retiré', playlist.title, 'cyan');
+      } else {
+        inProgressPlaylists.push(id);
+        completedPlaylists = completedPlaylists.filter(item => item !== id);
+        if (playlist) showHudToast('Playlist en cours', playlist.title, 'orange');
+      }
+      savePlaylistStates();
+      updateProgressUI();
+      renderPlaylists();
+    };
+
+    window.togglePlaylist = function togglePlaylist(id) {
+      const playlist = playlistsData.find(p => p.id === id);
+      if (completedPlaylists.includes(id)) {
+        completedPlaylists = completedPlaylists.filter(item => item !== id);
+        if (playlist) showHudToast('Playlist réinitialisée', playlist.title, 'cyan');
+      } else {
+        completedPlaylists.push(id);
+        inProgressPlaylists = inProgressPlaylists.filter(item => item !== id);
+        triggerNeonBurst(window.innerWidth * 0.5, window.innerHeight * 0.45, 36);
+        if (completedPlaylists.length === 10) {
+          showHudToast('⚡ VOYAGE RAPIDE DÉBLOQUÉ !', '10 Playlists terminées : le Fast Travel est actif !', 'emerald');
+        } else if (playlist) {
+          showHudToast('Playlist terminée !', `${playlist.title} • ${playlist.reward}`, 'emerald');
+        }
+      }
+      savePlaylistStates();
+      updateProgressUI();
+      renderPlaylists();
+    };
+
+    window.resetProgress = function resetProgress() {
+      completedPlaylists = [];
+      inProgressPlaylists = [];
+      try {
+        localStorage.removeItem('mf_completed_playlists');
+        localStorage.removeItem('mf_inprogress_playlists');
+      } catch (e) {
+        // Ignorer
+      }
+      if (window.syncMyProgressToCrew) window.syncMyProgressToCrew();
+      updateProgressUI();
+      renderPlaylists();
+    };
+
+    window.filterPlaylists = function filterPlaylists(type) {
+      currentFilter = type;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.remove('ring-2', 'ring-white');
+      });
+      document.getElementById(`filter-${type}`).classList.add('ring-2', 'ring-white');
+      renderPlaylists();
+    };
+
+    function renderPlaylists() {
+      const container = document.getElementById('playlists-container');
+      const query = (document.getElementById('playlist-search')?.value || '').toLowerCase().trim();
+
+      const groups = [
+        {
+          key: 'free',
+          title: 'A. Les Playlists gratuites (débloquées dès le départ ou après l’intro)',
+          subtitle: 'Fais celles-ci en priorité pour gagner tes premiers véhicules et ton argent sans rien dépenser :',
+          accent: 'text-emerald-400',
+          badgeBg: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+        },
+        {
+          key: 'car',
+          title: 'B. Les Playlists débloquées via une voiture (à acheter ou gagner)',
+          subtitle: 'Pour lancer ces playlists, il te suffit d’acheter un seul véhicule requis (le reste est prêté) :',
+          accent: 'text-amber-400',
+          badgeBg: 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+        },
+        {
+          key: 'dlc',
+          title: 'C. Les Playlists exclusives aux Pass Annuels (DLC)',
+          subtitle: 'Contenu additionnel inclus avec les Pass Annuels :',
+          accent: 'text-purple-400',
+          badgeBg: 'bg-purple-500/15 text-purple-300 border-purple-500/30'
+        }
+      ];
+
+      let html = '';
+
+      groups.forEach(g => {
+        if (currentFilter !== 'all' && currentFilter !== 'todo' && currentFilter !== 'inprogress' && currentFilter !== g.key) return;
+
+        const items = playlistsData.filter(p => {
+          if (p.group !== g.key) return false;
+          if (currentFilter === 'todo' && completedPlaylists.includes(p.id)) return false;
+          if (currentFilter === 'inprogress' && !inProgressPlaylists.includes(p.id)) return false;
+          if (!query) return true;
+          return (
+            p.title.toLowerCase().includes(query) ||
+            (p.reward && p.reward.toLowerCase().includes(query)) ||
+            (p.req && p.req.toLowerCase().includes(query)) ||
+            (p.desc && p.desc.toLowerCase().includes(query))
+          );
+        });
+
+        if (items.length === 0) return;
+
+        html += `
+          <div class="space-y-3.5 sm:space-y-4">
+            <div class="border-b border-white/10 pb-2">
+              <h3 class="font-display text-lg sm:text-2xl font-bold ${g.accent}">${g.title}</h3>
+              <p class="text-xs sm:text-sm text-slate-400 mt-0.5">${g.subtitle}</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
+        `;
+
+        items.forEach((p, itemIdx) => {
+          const isDone = completedPlaylists.includes(p.id);
+          const isInProgress = inProgressPlaylists.includes(p.id);
+          const crewFriends = window.getCrewMembersForPlaylist ? window.getCrewMembersForPlaylist(p.id) : [];
+          const delayMs = Math.min(itemIdx * 35, 350);
+          const cardBorder = isDone
+            ? 'border-emerald-500/50 bg-emerald-950/20'
+            : isInProgress
+            ? 'border-mf-orange/70 bg-orange-950/20 shadow-lg shadow-mf-orange/15'
+            : p.highlight
+            ? 'border-mf-orange/50 shadow-lg shadow-mf-orange/10'
+            : '';
+
+          html += `
+            <div onclick="togglePlaylist('${p.id}')" style="animation-delay: ${delayMs}ms" class="stagger-item hud-card rounded-2xl p-4 sm:p-5 cursor-pointer flex flex-col justify-between ${cardBorder}">
+              <div>
+                <div class="flex flex-wrap items-start justify-between gap-2 mb-2.5">
+                  <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold border ${g.badgeBg}">
+                      ${p.tag || (p.group === 'car' ? 'Voiture Requise' : 'Playlist')}
+                    </span>
+                    ${
+                      isInProgress
+                        ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-mf-orange/25 text-mf-orange border border-mf-orange/40 animate-pulse">⏳ En cours</span>`
+                        : ''
+                    }
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onclick="toggleInProgress('${p.id}', event)"
+                      title="Marquer comme en cours"
+                      aria-label="Marquer comme en cours"
+                      class="px-2.5 h-8 sm:h-6 rounded-lg border flex items-center gap-1 text-[11px] sm:text-[10px] font-bold uppercase tracking-wide transition cursor-pointer ${
+                        isInProgress
+                          ? 'bg-mf-orange border-mf-orange text-white shadow-sm shadow-mf-orange/40'
+                          : 'border-white/20 text-slate-300 sm:text-slate-400 hover:border-mf-orange/60 hover:text-mf-orange'
+                      }">
+                      <span>⏳</span>
+                      <span>En cours</span>
+                    </button>
+                    <button
+                      type="button"
+                      title="Marquer comme terminée"
+                      aria-label="Marquer comme terminée"
+                      class="w-8 h-8 sm:w-6 sm:h-6 rounded-lg border flex items-center justify-center text-xs font-bold transition cursor-pointer ${
+                        isDone ? 'bg-emerald-500 border-emerald-400 text-slate-950' : 'border-white/20 text-transparent hover:border-white/50'
+                      }">
+                      ✓
+                    </button>
+                  </div>
+                </div>
+
+                <h4 class="font-display text-base sm:text-lg font-bold ${isDone ? 'line-through text-slate-400' : 'text-white'}">
+                  ${p.title}
+                </h4>
+
+                ${p.desc ? `<p class="text-xs text-slate-300 mt-1.5 leading-relaxed">${p.desc}</p>` : ''}
+
+                ${
+                  p.req
+                    ? `<div class="mt-2.5 p-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs">
+                        <span class="text-amber-400 font-bold uppercase text-[10px] block">Condition / Véhicule requis :</span>
+                        <span class="text-slate-200">${p.req}</span>
+                      </div>`
+                    : ''
+                }
+              </div>
+
+              <div class="mt-3.5 sm:mt-4 pt-3 border-t border-white/10 text-xs space-y-2">
+                <div>
+                  <span class="text-mf-cyan font-bold uppercase text-[10px] block">Récompense :</span>
+                  <span class="text-white font-semibold">${p.reward}</span>
+                </div>
+                ${
+                  crewFriends.length > 0
+                    ? `<div class="pt-1.5 flex flex-wrap items-center gap-1">
+                        ${crewFriends
+                          .map(
+                            f => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold text-slate-950" style="background-color: ${f.color}">
+                              ${f.status === 'done' ? '✓' : '⏳'} ${f.pseudo}
+                            </span>`
+                          )
+                          .join('')}
+                      </div>`
+                    : ''
+                }
+              </div>
+            </div>
+          `;
+        });
+
+        html += `</div></div>`;
+      });
+
+      if (!html) {
+        html = `<div class="glass-panel rounded-2xl p-8 text-center text-slate-400 text-sm">Aucune playlist ne correspond à ta recherche.</div>`;
+      }
+
+      container.innerHTML = html;
+    }
+
+    // =========================================================================
+    // 7. RENDU SECTION 3 (MÉTA GARAGE & PHOTOS GARANTIES PAR VOITURE)
+    // =========================================================================
+    function renderMeta() {
+      const pillsContainer = document.getElementById('meta-pills');
+      pillsContainer.innerHTML = metaCategories
+        .map((m, idx) => {
+          const active = idx === selectedMetaIndex;
+          return `
+            <button onclick="selectMeta(${idx})" class="shrink-0 px-3.5 py-2.5 sm:py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+              active
+                ? 'bg-gradient-to-r from-mf-orange to-mf-coral text-white shadow-lg shadow-mf-orange/30'
+                : 'bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white border border-white/10'
+            }">
+              ${m.category}
+            </button>
+          `;
+        })
+        .join('');
+
+      const item = metaCategories[selectedMetaIndex];
+      const detailCard = document.getElementById('meta-detail-card');
+
+      const subGridCols = item.cars.length === 2 ? 'grid-cols-1 xs:grid-cols-2' : 'grid-cols-1 xs:grid-cols-2 sm:grid-cols-3';
+
+      detailCard.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12">
+          <!-- Photo principale de la catégorie -->
+          <div class="lg:col-span-5 relative min-h-[220px] sm:min-h-[260px] lg:min-h-[340px] bg-slate-900 overflow-hidden skeleton-shimmer">
+            <img id="meta-hero-img" alt="${item.category}" class="car-photo w-full h-full object-cover opacity-0" />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0b0e1a] via-[#0b0e1a]/30 to-transparent lg:bg-gradient-to-r lg:from-transparent lg:via-[#0b0e1a]/25 lg:to-[#0d111d]"></div>
+            <div class="absolute top-3.5 left-3.5 sm:top-4 sm:left-4">
+              <span class="px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold uppercase tracking-wider bg-gradient-to-r ${item.color} text-white shadow-lg">
+                ${item.badge}
+              </span>
+            </div>
+            <div class="absolute bottom-3.5 left-4 right-4 sm:bottom-4 sm:left-5 sm:right-5">
+              <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-mf-cyan">Catégorie Méta</div>
+              <h3 class="font-display text-2xl sm:text-4xl font-bold uppercase italic text-white leading-none mt-1">
+                ${item.category}
+              </h3>
+            </div>
+          </div>
+
+          <!-- Voitures recommandées & explication -->
+          <div class="lg:col-span-7 p-4 sm:p-8 flex flex-col justify-between gap-4 sm:gap-6">
+            <div>
+              <div class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-amber-400 mb-3">
+                Meilleures voitures (Méta) :
+              </div>
+              <div class="grid ${subGridCols} gap-3 sm:gap-3.5">
+                ${item.cars
+                  .map(
+                    (car, cIdx) => `
+                  <div style="animation-delay: ${cIdx * 80}ms" class="stagger-item rounded-2xl overflow-hidden bg-white/[0.04] border border-white/10 hover:border-mf-orange/50 transition group">
+                    <div class="relative h-28 sm:h-32 w-full bg-slate-900 overflow-hidden skeleton-shimmer">
+                      <img id="meta-subcar-${cIdx}" alt="${car.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500 opacity-0" />
+                      <span class="absolute top-2 left-2 w-6 h-6 rounded-lg bg-black/75 backdrop-blur-md text-amber-400 font-display font-bold text-xs flex items-center justify-center border border-white/15">
+                        #${cIdx + 1}
+                      </span>
+                    </div>
+                    <div class="p-2.5 sm:p-3">
+                      <div class="font-semibold text-xs sm:text-sm text-white leading-snug">${car.name}</div>
+                    </div>
+                  </div>
+                `
+                  )
+                  .join('')}
+              </div>
+            </div>
+
+            <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-amber-500/10 to-orange-500/5 border border-amber-500/25">
+              <div class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-mf-cyan mb-1.5">Pourquoi les choisir ?</div>
+              <p class="text-xs sm:text-base text-slate-200 leading-relaxed">${item.why}</p>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Application garantie des photos
+      applyCarImage(document.getElementById('meta-hero-img'), item.heroConfig);
+
+      item.cars.forEach((car, cIdx) => {
+        applyCarImage(document.getElementById(`meta-subcar-${cIdx}`), {
+          label: car.name,
+          queries: car.queries,
+          directUrl: car.directUrl,
+          commonsQueries: car.commonsQueries,
+          strictCommonsOnly: car.strictCommonsOnly,
+          accent: car.accent || item.accent,
+          type: car.type || item.type
+        });
+      });
+
+      // Vue Mobile en cartes empilées
+      const mobileCards = document.getElementById('meta-mobile-cards');
+      if (mobileCards) {
+        mobileCards.innerHTML = metaCategories
+          .map(
+            (m, idx) => `
+            <div onclick="selectMeta(${idx}); document.getElementById('meta-detail-card').scrollIntoView({behavior:'smooth', block:'nearest'})" class="p-4 cursor-pointer transition active:bg-white/5 ${
+              idx === selectedMetaIndex ? 'bg-mf-orange/15 border-l-4 border-mf-orange' : ''
+            }">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="font-display font-bold text-base text-white">${m.category}</span>
+                <span class="text-[11px] font-bold text-mf-cyan uppercase">Voir photos →</span>
+              </div>
+              <ul class="list-disc list-inside space-y-1 text-xs text-slate-200 mb-2">
+                ${m.cars.map(c => `<li>${c.name}</li>`).join('')}
+              </ul>
+              <p class="text-xs text-slate-400 leading-relaxed">${m.why}</p>
+            </div>
+          `
+          )
+          .join('');
+      }
+
+      // Tableau complet des 11 catégories
+      const tableBody = document.getElementById('meta-table-body');
+      tableBody.innerHTML = metaCategories
+        .map(
+          (m, idx) => `
+          <tr onclick="selectMeta(${idx}); document.getElementById('meta-detail-card').scrollIntoView({behavior:'smooth', block:'nearest'})" class="hover:bg-white/[0.04] cursor-pointer transition ${
+            idx === selectedMetaIndex ? 'bg-mf-orange/10' : ''
+          }">
+            <td class="py-4 px-5 font-display font-bold text-white whitespace-nowrap">${m.category}</td>
+            <td class="py-4 px-5 text-slate-200">
+              <ul class="list-disc list-inside space-y-0.5 text-xs sm:text-sm">
+                ${m.cars.map(c => `<li>${c.name}</li>`).join('')}
+              </ul>
+            </td>
+            <td class="py-4 px-5 text-slate-300 text-xs sm:text-sm max-w-md">${m.why}</td>
+          </tr>
+        `
+        )
+        .join('');
+    }
+
+    window.selectMeta = function selectMeta(idx) {
+      selectedMetaIndex = idx;
+      renderMeta();
+    };
+
+    // =========================================================================
+    // INITIALISATION AU CHARGEMENT
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      updateCarSummaryText();
+      initFestivalParticles();
+      loadStarterPhotos();
+      updateProgressUI();
+      renderPlaylists();
+      renderMeta();
+    });
+  </script>
+</body>
+</html>
